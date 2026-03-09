@@ -251,10 +251,10 @@ textarea.fc{resize:vertical;min-height:70px}
       <div class="lrole" id="lr-admin" onclick="pickRole('admin',this)"><div class="rico">📋</div><div class="rlbl">Администратор</div></div>
     </div>
     <div class="lerr" id="lerr">⚠ Неверный логин или пароль</div>
-    <span class="llbl">Логин</span>
-    <input class="linp" id="lu" value="director" placeholder="Логин" autocomplete="off">
-    <span class="llbl">Пароль</span>
-    <input class="linp" id="lp" type="password" value="1234" placeholder="Пароль" autocomplete="off" onkeydown="if(event.key==='Enter')login()">
+    <span class="llbl">Логин (например: director)</span>
+    <input class="linp" id="lu" placeholder="director / doctor / admin" autocomplete="username">
+    <span class="llbl">Пароль (для всех: 1234)</span>
+    <input class="linp" id="lp" type="password" placeholder="1234" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()">
     <button class="lbtn" onclick="login()">Войти в систему →</button>
     <div class="lhint">Аккаунты: <code>director</code> · <code>doctor</code> · <code>admin</code><br>Пароль для всех: <code>1234</code></div>
   </div>
@@ -367,24 +367,39 @@ document.addEventListener('click',e=>{if(e.target.classList.contains('overlay'))
 // LOGIN
 // ══════════════════════════════════════════
 function pickRole(role,el){
-  document.querySelectorAll('.lrole').forEach(x=>x.classList.remove('on'));
-  el.classList.add('on');
-  document.getElementById('lu').value=role;
+  try{
+    document.querySelectorAll('.lrole').forEach(function(x){x.classList.remove('on')});
+    el.classList.add('on');
+    var luEl=document.getElementById('lu');
+    if(luEl) luEl.value=role;
+  }catch(e){}
 }
 function login(){
-  const u=(document.getElementById('lu').value||'').trim().toLowerCase();
-  const p=document.getElementById('lp').value||'';
-  const err=document.getElementById('lerr');
-  err.classList.remove('show');
-  if(!u||!p){err.classList.add('show');return}
-  const accs=ls.g('mis_accs',ACCS_DEF);
-  const acc=accs[u];
-  if(!acc||acc.pass!==p){err.classList.add('show');return}
-  const rc=ROLES[acc.role]||ROLES.doctor;
-  CU={login:u,name:acc.name||u,role:acc.role||'doctor',ini:acc.ini||ini(acc.name||u),label:rc.lbl,grad:rc.grad,cls:rc.cls};
-  document.getElementById('login').classList.add('hide');
-  document.getElementById('app').classList.add('show');
-  initApp();
+  try{
+    var luEl=document.getElementById('lu');
+    var lpEl=document.getElementById('lp');
+    var errEl=document.getElementById('lerr');
+    var u=luEl?luEl.value.trim().toLowerCase():'';
+    var p=lpEl?lpEl.value:'';
+    if(errEl) errEl.classList.remove('show');
+    if(!u||!p){if(errEl) errEl.classList.add('show');return;}
+    var BUILTIN={
+      'director':{pass:'1234',role:'director',name:'Иванов Дмитрий',ini:'ИД'},
+      'doctor':{pass:'1234',role:'doctor',name:'Петрова Анна',ini:'ПА'},
+      'admin':{pass:'1234',role:'admin',name:'Сидорова Ольга',ini:'СО'}
+    };
+    var acc=BUILTIN[u]||null;
+    try{var st=localStorage.getItem('mis_accs');if(st){var sa=JSON.parse(st);if(sa[u])acc=sa[u];}}catch(e){}
+    if(!acc||acc.pass!==p){if(errEl) errEl.classList.add('show');return;}
+    var role=acc.role||'doctor';
+    var rc=ROLES[role]||ROLES.doctor;
+    CU={login:u,name:acc.name||u,role:role,ini:acc.ini||ini(acc.name||u),label:rc.lbl,grad:rc.grad,cls:rc.cls};
+    var loginEl=document.getElementById('login');
+    var appEl=document.getElementById('app');
+    if(loginEl) loginEl.classList.add('hide');
+    if(appEl) appEl.classList.add('show');
+    initApp();
+  }catch(e){alert('Ошибка: '+e.message);}
 }
 function logout(){
   CU=null;
