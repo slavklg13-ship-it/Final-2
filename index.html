@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>АльтернативА МИС</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;font-family:-apple-system,system-ui,sans-serif;background:#f0f4f8;color:#1a202c;overflow:hidden;-webkit-font-smoothing:antialiased}
+::-webkit-scrollbar{width:4px;height:4px}::-webkit-scrollbar-thumb{background:#cbd5e0;border-radius:4px}
+#root{height:100vh;display:flex;flex-direction:column}
+/* LOGIN */
+#login{flex:1;display:flex;align-items:center;justify-content:center;background:#0f172a;position:relative;overflow:hidden}
+#login.hide{display:none}
+.orb{position:absolute;border-radius:50%;pointer-events:none}
+.orb1{width:600px;height:600px;top:-200px;left:-200px;background:radial-gradient(rgba(0,113,198,.2),transparent 70%)}
+.orb2{width:500px;height:500px;bottom:-150px;right:-150px;background:radial-gradient(rgba(124,58,237,.18),transparent 70%)}
+.lgrid{position:absolute;inset:0;opacity:.04;background:linear-gradient(#fff 1px,transparent 1px) 0 0/48px 48px,linear-gradient(90deg,#fff 1px,transparent 1px) 0 0/48px 48px;pointer-events:none}
+.lcard{position:relative;z-index:2;width:420px;animation:fadein .35s ease}
+.llogo{display:flex;align-items:center;gap:14px;justify-content:center;margin-bottom:32px}
+.lmark{width:50px;height:50px;border-radius:14px;background:linear-gradient(135deg,#0071c6,#7c3aed);display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 8px 28px rgba(0,113,198,.4)}
+.lname{color:#fff;font-size:28px;font-weight:300;letter-spacing:-.5px}
+.lsub{color:rgba(255,255,255,.35);font-size:10px;letter-spacing:3px;text-transform:uppercase;margin-top:2px}
+.lbox{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:36px;backdrop-filter:blur(16px)}
+.lroles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:28px}
+.lrole{padding:14px 8px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);text-align:center;cursor:pointer;transition:.15s;color:rgba(255,255,255,.5)}
+.lrole:hover{border-color:rgba(255,255,255,.25);color:rgba(255,255,255,.8)}
+.lrole.on{border-color:#0071c6;background:rgba(0,113,198,.2);color:#fff}
+.rico{font-size:26px;margin-bottom:6px}
+.rlbl{font-size:11px;font-weight:600}
+.llbl{font-size:10px;font-weight:700;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:2px;display:block;margin-bottom:7px}
+.linp{width:100%;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:13px 16px;font-size:14px;color:#fff;transition:.15s;display:block;margin-bottom:14px;font-family:inherit}
+.linp::placeholder{color:rgba(255,255,255,.3)}
+.linp:focus{outline:none;border-color:rgba(0,113,198,.6);background:rgba(0,113,198,.08)}
+.lbtn{width:100%;padding:14px;border-radius:12px;font-size:15px;font-weight:600;color:#fff;background:linear-gradient(135deg,#0071c6,#7c3aed);border:none;cursor:pointer;transition:.2s;margin-top:6px;font-family:inherit}
+.lbtn:hover{opacity:.9;transform:translateY(-1px);box-shadow:0 8px 24px rgba(0,113,198,.4)}
+.lerr{background:rgba(220,38,38,.15);border:1px solid rgba(220,38,38,.35);border-radius:8px;padding:10px 14px;font-size:13px;color:#fca5a5;margin-bottom:14px;display:none}
+.lerr.show{display:block}
+.lhint{text-align:center;font-size:11px;color:rgba(255,255,255,.28);margin-top:18px;line-height:1.8}
+.lhint code{color:rgba(255,255,255,.5);font-family:monospace}
+/* APP */
+#app{flex:1;display:none;overflow:hidden}
+#app.show{display:flex}
+/* SIDEBAR */
+#sb{width:220px;flex-shrink:0;background:#fff;border-right:1px solid #e2e8f0;display:flex;flex-direction:column;overflow-y:auto}
+.sbhead{height:56px;display:flex;align-items:center;gap:10px;padding:0 16px;border-bottom:1px solid #f1f5f9;flex-shrink:0}
+.sbmark{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#0071c6,#7c3aed);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.sbname{font-size:15px;font-weight:700;color:#0f172a;letter-spacing:-.3px}
+.sbsec{padding:10px 10px 4px}
+.sbseclbl{font-size:9px;font-weight:800;color:#94a3b8;text-transform:uppercase;letter-spacing:2px;padding:0 6px 4px;display:block}
+.sbi{display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:8px;font-size:13px;font-weight:500;color:#475569;cursor:pointer;transition:.12s;user-select:none}
+.sbi:hover{background:#f1f5f9;color:#0f172a}
+.sbi.on{background:#eff6ff;color:#0071c6;font-weight:600}
+.sbi.off{opacity:.35;pointer-events:none}
+.sbi-ico{width:18px;text-align:center;flex-shrink:0}
+.sbi-lbl{flex:1}
+.sbcnt{font-size:10px;font-weight:700;background:#0071c6;color:#fff;padding:1px 6px;border-radius:20px}
+.sbcnt.zero{background:#e2e8f0;color:#64748b}
+.sbfoot{margin-top:auto;padding:12px;border-top:1px solid #f1f5f9;flex-shrink:0}
+.sbuser{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:8px;background:#f8fafc;border:1px solid #e2e8f0}
+.sbun{font-size:12px;font-weight:600;color:#1e293b}
+.sbur{font-size:10px;color:#94a3b8}
+.gd{width:7px;height:7px;border-radius:50%;background:#10b981;margin-left:auto;flex-shrink:0}
+/* TOPBAR */
+#tb{height:56px;background:#fff;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;padding:0 20px;gap:12px;flex-shrink:0}
+.tbsearch{display:flex;align-items:center;gap:8px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:7px 12px;width:240px}
+.tbsearch input{background:transparent;border:none;font-size:13px;color:#1e293b;width:100%;font-family:inherit;outline:none}
+.tbsearch input::placeholder{color:#94a3b8}
+.tbbadge{font-size:10px;font-weight:700;padding:3px 9px;border-radius:20px}
+.tbico{width:34px;height:34px;border-radius:8px;border:1px solid #e2e8f0;background:#f8fafc;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.12s;position:relative;font-size:15px}
+.tbico:hover{background:#f1f5f9}
+.ndot{position:absolute;top:6px;right:6px;width:6px;height:6px;border-radius:50%;background:#dc2626;border:1.5px solid #fff}
+.tbuser{display:flex;align-items:center;gap:8px;padding-left:12px;border-left:1px solid #e2e8f0}
+.tbuname{font-size:13px;font-weight:600;color:#334155}
+.tbout{font-size:12px;font-weight:600;padding:6px 12px;border-radius:8px;border:1px solid #e2e8f0;background:#fff;color:#475569;cursor:pointer;transition:.12s;font-family:inherit}
+.tbout:hover{border-color:#dc2626;color:#dc2626;background:#fff5f5}
+/* CONTENT */
+#ct{flex:1;overflow-y:auto;padding:24px;background:#f8fafc}
+.page{display:none}.page.on{display:block;animation:fadein .2s ease}
+/* AVATAR */
+.av{border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;flex-shrink:0}
+.av-s{width:28px;height:28px;font-size:10px}.av-m{width:34px;height:34px;font-size:12px}.av-l{width:44px;height:44px;font-size:14px}
+/* PAGE HEADER */
+.ph{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:22px;gap:12px}
+.pht{font-size:24px;font-weight:700;color:#0f172a;letter-spacing:-.5px}
+.phs{font-size:13px;color:#94a3b8;margin-top:4px}
+.pha{display:flex;align-items:center;gap:8px;flex-shrink:0}
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;font-weight:600;border-radius:8px;cursor:pointer;transition:.12s;user-select:none;white-space:nowrap;border:none;font-family:inherit}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btnp{background:#0071c6;color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.btnp:hover:not(:disabled){background:#005aa0}
+.btns{background:#fff;color:#334155;border:1px solid #e2e8f0}
+.btns:hover:not(:disabled){background:#f8fafc;border-color:#cbd5e1}
+.btnd{background:#dc2626;color:#fff}
+.btnd:hover:not(:disabled){background:#b91c1c}
+.btng{background:transparent;color:#475569}
+.btng:hover:not(:disabled){background:#f1f5f9;color:#0f172a}
+.blg{font-size:14px;padding:10px 18px}.bmd{font-size:13px;padding:8px 14px}.bsm{font-size:12px;padding:5px 11px}.bxs{font-size:11px;padding:3px 8px}
+/* BADGES */
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:700;border:1px solid}
+.bdbl{background:#eff6ff;color:#0071c6;border-color:#bfdbfe}
+.bdgr{background:#f0fdf4;color:#059669;border-color:#bbf7d0}
+.bdam{background:#fffbeb;color:#d97706;border-color:#fde68a}
+.bdre{background:#fff5f5;color:#dc2626;border-color:#fecaca}
+.bdvi{background:#f5f3ff;color:#7c3aed;border-color:#ddd6fe}
+.bdsl{background:#f1f5f9;color:#64748b;border-color:#e2e8f0}
+/* CARD */
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.cp{padding:20px}
+/* STAT */
+.sc{border-radius:12px;padding:20px;color:#fff;position:relative;overflow:hidden;box-shadow:0 4px 12px rgba(0,0,0,.1);transition:.2s}
+.sc:hover{transform:translateY(-2px)}
+.sc::after{content:'';position:absolute;right:-16px;top:-16px;width:80px;height:80px;border-radius:50%;background:rgba(255,255,255,.1)}
+.sv{font-size:36px;font-weight:800;line-height:1;letter-spacing:-1px}
+.sl{font-size:12px;opacity:.85;margin-top:10px;font-weight:500}
+.sico{position:absolute;right:16px;top:14px;font-size:28px;opacity:.2}
+/* TABLE */
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{text-align:left;padding:10px 14px;font-size:10px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:1.5px;border-bottom:1px solid #f1f5f9;background:rgba(248,250,252,.9)}
+.tbl td{padding:11px 14px;border-bottom:1px solid #f8fafc;vertical-align:middle}
+.tbl tbody tr{transition:.1s;cursor:pointer}.tbl tbody tr:hover{background:rgba(0,113,198,.03)}
+.tbl tbody tr:last-child td{border-bottom:none}
+/* MODAL */
+.overlay{display:none;position:fixed;inset:0;z-index:100;background:rgba(15,23,42,.55);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:16px}
+.overlay.open{display:flex}
+.modal{background:#fff;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.15);width:100%;max-height:90vh;overflow-y:auto;animation:scalein .2s cubic-bezier(.22,1,.36,1)}
+.msm{max-width:440px}.mmd{max-width:580px}.mlg{max-width:700px}
+.mhead{display:flex;align-items:center;justify-content:space-between;padding:20px 24px 16px;border-bottom:1px solid #f1f5f9}
+.mtit{font-size:18px;font-weight:700;color:#0f172a}
+.mclose{width:28px;height:28px;border-radius:8px;border:none;background:transparent;font-size:16px;cursor:pointer;color:#94a3b8;display:flex;align-items:center;justify-content:center;transition:.12s}
+.mclose:hover{background:#f1f5f9;color:#475569}
+.mbody{padding:20px 24px 24px}
+.mfoot{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding-top:16px;margin-top:4px;border-top:1px solid #f1f5f9}
+/* FORMS */
+.fl{display:block;font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:1.8px;margin-bottom:6px}
+.fc{width:100%;background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:8px 12px;font-size:13px;color:#1e293b;transition:.15s;font-family:inherit}
+.fc:focus{outline:none;border-color:#0071c6;box-shadow:0 0 0 3px rgba(0,113,198,.1)}
+.fc::placeholder{color:#94a3b8}
+select.fc{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%2394a3b8' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:30px;cursor:pointer}
+textarea.fc{resize:vertical;min-height:70px}
+.fg{margin-bottom:12px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+/* SECTION HEADING */
+.sh{font-size:10px;font-weight:800;color:#0071c6;text-transform:uppercase;letter-spacing:2px;padding-bottom:8px;margin-bottom:14px;border-bottom:1px solid #bfdbfe}
+/* ALERTS */
+.al{display:flex;gap:10px;padding:10px 14px;border-radius:8px;font-size:13px;border:1px solid;margin-bottom:8px;line-height:1.5}
+.alb{background:#eff6ff;border-color:#bfdbfe;color:#1e40af}
+.alg{background:#f0fdf4;border-color:#bbf7d0;color:#14532d}
+.ala{background:#fffbeb;border-color:#fde68a;color:#92400e}
+.alr{background:#fff5f5;border-color:#fecaca;color:#991b1b}
+.alv{background:#f5f3ff;border-color:#ddd6fe;color:#4c1d95}
+/* TABS */
+.tabs{display:flex;gap:2px;background:#f1f5f9;padding:3px;border-radius:8px;width:fit-content;border:1px solid #e2e8f0;margin-bottom:18px}
+.tab{padding:6px 16px;border-radius:6px;font-size:12px;font-weight:600;color:#64748b;cursor:pointer;transition:.12s}
+.tab.on{background:#fff;color:#0071c6;box-shadow:0 1px 3px rgba(0,0,0,.07)}
+/* EMPTY */
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px 20px;gap:8px}
+.eico{font-size:40px;opacity:.2;margin-bottom:6px}
+.etit{font-size:14px;font-weight:600;color:#64748b}
+.esub{font-size:12px;color:#94a3b8;text-align:center;max-width:240px;line-height:1.6}
+/* AI PANEL */
+.aip{background:#fff;border:1px solid #e2e8f0;border-radius:12px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.aih{padding:11px 14px;border-bottom:1px solid #f1f5f9;background:linear-gradient(to right,#eff6ff,#f5f3ff);display:flex;align-items:center;gap:8px}
+.aidk{width:8px;height:8px;border-radius:50%;background:#10b981;animation:pu 1.8s ease infinite;flex-shrink:0}
+@keyframes pu{0%,100%{opacity:1}50%{opacity:.4}}
+.aitl{font-size:13px;font-weight:700;color:#1e293b;flex:1}
+.aibd{font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;background:#f0fdf4;color:#059669;border:1px solid #bbf7d0}
+.aims{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;min-height:180px;max-height:300px}
+.aim{border-radius:8px;padding:10px 12px;font-size:12px;line-height:1.7;border-left:3px solid}
+.aim.s{background:#eff6ff;border-color:#0071c6;color:#334155}
+.aim.b{background:#f0fdf4;border-color:#059669;color:#1e293b}
+.aim.u{background:#f1f5f9;border-color:#cbd5e1;color:#334155;margin-left:20px}
+.aifr{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:1.5px;color:#94a3b8;margin-bottom:4px}
+.aity{display:flex;gap:4px;align-items:center}
+.aity span{width:5px;height:5px;border-radius:50%;background:#059669;animation:pu .8s ease infinite}
+.aity span:nth-child(2){animation-delay:.15s}.aity span:nth-child(3){animation-delay:.3s}
+.airow{padding:8px 10px;border-top:1px solid #f1f5f9;display:flex;gap:7px}
+.aiinp{flex:1;font-size:12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:7px 11px;transition:.15s;font-family:inherit}
+.aiinp:focus{outline:none;border-color:#0071c6;box-shadow:0 0 0 3px rgba(0,113,198,.1);background:#fff}
+.aisend{width:34px;height:34px;border-radius:8px;background:#0071c6;color:#fff;border:none;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:.12s;flex-shrink:0}
+.aisend:hover:not(:disabled){background:#005aa0}
+.aisend:disabled{opacity:.4;cursor:not-allowed}
+/* STAGE */
+.stg{border-radius:8px;padding:14px;border:1px solid;margin-bottom:10px}
+.stgb{background:rgba(0,113,198,.03);border-color:#bfdbfe}
+.stgg{background:rgba(5,150,105,.03);border-color:#bbf7d0}
+.stga{background:rgba(217,119,6,.03);border-color:#fde68a}
+.stgt{font-size:11px;font-weight:700;color:#334155;margin-bottom:8px}
+/* VAS */
+.vas{display:flex;align-items:center;gap:10px;background:#eff6ff;border-radius:8px;padding:8px 14px;border:1px solid #bfdbfe}
+.vas input[type=range]{flex:1;accent-color:#0071c6}
+.vasn{font-size:24px;font-weight:800;color:#0071c6;min-width:28px;text-align:center;line-height:1}
+/* SCHEDULE */
+.sgr{display:grid;gap:1px;background:#e2e8f0}
+.sgh{background:#f8fafc;padding:8px 4px;text-align:center;font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:1px}
+.sgh.td{background:#eff6ff;color:#0071c6}
+.sgt{background:#fff;padding:6px;display:flex;align-items:center;justify-content:center;font-size:10px;color:#94a3b8;font-family:monospace;min-height:52px}
+.sgc{background:#fff;padding:4px;min-height:52px}
+.apt{font-size:10px;border-radius:6px;padding:5px 7px;margin-bottom:3px;border-left:3px solid;cursor:pointer;transition:.1s}
+.apt:hover{transform:translateX(2px)}
+/* BAR CHART */
+.bch{display:flex;flex-direction:column;gap:10px}
+.bcr{display:flex;align-items:center;gap:10px}
+.bcl{font-size:11px;color:#475569;width:86px;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bct{flex:1;height:6px;background:#f1f5f9;border-radius:6px;overflow:hidden}
+.bcf{height:100%;border-radius:6px;background:linear-gradient(90deg,#0071c6,#818cf8);transition:width .8s ease}
+.bcv{font-size:11px;font-weight:700;color:#475569;min-width:18px;text-align:right}
+/* PT BANNER */
+.ptb{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:12px;background:linear-gradient(to right,#eff6ff,#f5f3ff);border:1px solid #bfdbfe;margin-bottom:16px}
+/* CKR */
+.ckr{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;border:1px solid #e2e8f0;background:#f8fafc;cursor:pointer;margin-bottom:6px;transition:.12s;font-size:13px}
+.ckr:hover{border-color:#bfdbfe;background:#eff6ff}
+.ckr input[type=checkbox]{accent-color:#0071c6;width:14px;height:14px;flex-shrink:0}
+/* TPL */
+.ti{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:8px;border:1px solid #e2e8f0;cursor:pointer;transition:.12s;margin-bottom:6px}
+.ti:hover{border-color:#cbd5e1;background:#f8fafc}
+.ti.on{border-color:#0071c6;background:#eff6ff}
+.tii{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+/* USER ROW */
+.usr{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;background:#f8fafc;border:1px solid #e2e8f0;margin-bottom:8px;transition:.12s}
+.usr:hover{border-color:#bfdbfe;background:#eff6ff}
+/* TOAST */
+.tc{position:fixed;bottom:20px;right:20px;z-index:200;display:flex;flex-direction:column;gap:8px}
+.toast{background:#fff;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.1);border:1px solid #e2e8f0;padding:12px 16px;font-size:13px;font-weight:600;color:#1e293b;display:flex;align-items:center;gap:10px;animation:fadein .2s ease;max-width:340px;border-left:4px solid #0071c6}
+.toast.ok{border-left-color:#059669}.toast.err{border-left-color:#dc2626}
+/* LAYOUT GRID */
+.gm{display:grid;grid-template-columns:1fr 300px;gap:16px}
+@keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes scalein{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+</style>
+</head>
+<body>
+<div id="root">
+<!-- ═══ LOGIN ═══ -->
+<div id="login">
+<div class="orb orb1"></div><div class="orb orb2"></div><div class="lgrid"></div>
+<div class="lcard">
+  <div class="llogo">
+    <div class="lmark">⚕</div>
+    <div><div class="lname">АльтернативА</div><div class="lsub">МИС Клиники</div></div>
+  </div>
+  <div class="lbox">
+    <span class="llbl">Выберите роль</span>
+    <div class="lroles">
+      <div class="lrole on" id="lr-director" onclick="pickRole('director',this)"><div class="rico">👑</div><div class="rlbl">Руководитель</div></div>
+      <div class="lrole" id="lr-doctor" onclick="pickRole('doctor',this)"><div class="rico">🩺</div><div class="rlbl">Врач</div></div>
+      <div class="lrole" id="lr-admin" onclick="pickRole('admin',this)"><div class="rico">📋</div><div class="rlbl">Администратор</div></div>
+    </div>
+    <div class="lerr" id="lerr">⚠ Неверный логин или пароль</div>
+    <span class="llbl">Логин</span>
+    <input class="linp" id="lu" value="director" placeholder="Логин" autocomplete="off">
+    <span class="llbl">Пароль</span>
+    <input class="linp" id="lp" type="password" value="1234" placeholder="Пароль" autocomplete="off" onkeydown="if(event.key==='Enter')login()">
+    <button class="lbtn" onclick="login()">Войти в систему →</button>
+    <div class="lhint">Аккаунты: <code>director</code> · <code>doctor</code> · <code>admin</code><br>Пароль для всех: <code>1234</code></div>
+  </div>
+</div>
+</div>
+<!-- ═══ APP ═══ -->
+<div id="app">
+<div id="sb">
+  <div class="sbhead"><div class="sbmark">⚕</div><span class="sbname">АльтернативА</span></div>
+  <div id="sbnav"></div>
+  <div class="sbfoot">
+    <div class="sbuser">
+      <div class="av av-s" id="sbav">РУК</div>
+      <div><div class="sbun" id="sbname2">—</div><div class="sbur" id="sbrole">—</div></div>
+      <div class="gd"></div>
+    </div>
+  </div>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;overflow:hidden">
+  <div id="tb">
+    <div class="tbsearch"><span style="color:#94a3b8">🔍</span><input placeholder="Поиск пациента..."></div>
+    <div style="flex:1"></div>
+    <span class="tbbadge badge" id="tbrole">—</span>
+    <div class="tbico">🔔<div class="ndot"></div></div>
+    <div class="tbuser">
+      <div class="av av-s" id="tbav">—</div>
+      <span class="tbuname" id="tbname">—</span>
+      <button class="tbout" onclick="logout()">⎋ Выйти</button>
+    </div>
+  </div>
+  <div id="ct">
+    <div class="page" id="p-dash"></div>
+    <div class="page" id="p-sched"></div>
+    <div class="page" id="p-pts"></div>
+    <div class="page" id="p-emr"></div>
+    <div class="page" id="p-prp"></div>
+    <div class="page" id="p-uzi"></div>
+    <div class="page" id="p-pod"></div>
+    <div class="page" id="p-rehab"></div>
+    <div class="page" id="p-crm"></div>
+    <div class="page" id="p-tpl"></div>
+    <div class="page" id="p-docs"></div>
+    <div class="page" id="p-ana"></div>
+    <div class="page" id="p-stock"></div>
+    <div class="page" id="p-users"></div>
+  </div>
+</div>
+</div>
+</div>
+<div class="tc" id="tc"></div>
+<!-- ═══ MODALS ═══ -->
+<div class="overlay" id="m-ptadd"><div class="modal mlg"><div class="mhead"><div class="mtit">➕ Новый пациент</div><button class="mclose" onclick="cm('m-ptadd')">✕</button></div><div class="mbody" id="mb-ptadd"></div></div></div>
+<div class="overlay" id="m-ptedit"><div class="modal mlg"><div class="mhead"><div class="mtit">✏️ Редактировать</div><button class="mclose" onclick="cm('m-ptedit')">✕</button></div><div class="mbody" id="mb-ptedit"></div></div></div>
+<div class="overlay" id="m-ptview"><div class="modal mmd"><div class="mhead"><div class="mtit" id="mb-ptview-t">—</div><button class="mclose" onclick="cm('m-ptview')">✕</button></div><div class="mbody" id="mb-ptview"></div></div></div>
+<div class="overlay" id="m-vadd"><div class="modal mmd"><div class="mhead"><div class="mtit">📅 Новый приём</div><button class="mclose" onclick="cm('m-vadd')">✕</button></div><div class="mbody" id="mb-vadd"></div></div></div>
+<div class="overlay" id="m-prp"><div class="modal mlg"><div class="mhead"><div class="mtit">💉 Протокол PRP</div><button class="mclose" onclick="cm('m-prp')">✕</button></div><div class="mbody" id="mb-prp"></div></div></div>
+<div class="overlay" id="m-stock"><div class="modal mmd"><div class="mhead"><div class="mtit">📦 Приход склада</div><button class="mclose" onclick="cm('m-stock')">✕</button></div><div class="mbody" id="mb-stock"></div></div></div>
+<div class="overlay" id="m-user"><div class="modal mmd"><div class="mhead"><div class="mtit">👤 Новый сотрудник</div><button class="mclose" onclick="cm('m-user')">✕</button></div><div class="mbody" id="mb-user"></div></div></div>
+<div class="overlay" id="m-ok"><div class="modal msm"><div class="mhead"><div class="mtit" id="ok-t">Подтверждение</div><button class="mclose" onclick="cm('m-ok')">✕</button></div><div class="mbody" id="ok-b"></div></div></div>
+
+<script>
+// ══════════════════════════════════════════
+// CORE
+// ══════════════════════════════════════════
+const ls={g(k,d){try{const v=localStorage.getItem(k);return v!=null?JSON.parse(v):d}catch{return d}},s(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const DB=(k,d=[])=>ls.g('mis_'+k,d);
+const DBs=(k,v)=>ls.s('mis_'+k,v);
+const uid=p=>`${p||'x'}_${Date.now()}_${Math.random().toString(36).slice(2,6)}`;
+const today=()=>new Date().toISOString().split('T')[0];
+const fmtD=d=>{if(!d)return'—';try{return new Date(d+'T12:00').toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:'numeric'})}catch{return d}};
+const age=dob=>{if(!dob)return null;const d=new Date(dob+'T12:00'),n=new Date();let a=n.getFullYear()-d.getFullYear();if(n<new Date(n.getFullYear(),d.getMonth(),d.getDate()))a--;return a};
+const ini=n=>{if(!n)return'?';const p=n.trim().split(' ');return(p.length>=2?p[0][0]+p[1][0]:n.substring(0,2)).toUpperCase()};
+const GRADS=['linear-gradient(135deg,#0071c6,#36aaf5)','linear-gradient(135deg,#7c3aed,#a78bfa)','linear-gradient(135deg,#059669,#34d399)','linear-gradient(135deg,#d97706,#fbbf24)','linear-gradient(135deg,#dc2626,#fb7185)'];
+const ptGrad=id=>GRADS[parseInt((id||'0').replace(/\D/g,''),10)%GRADS.length];
+const esc=s=>(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const STCLS={'Активный':'bdgr','Наблюдается':'bdbl','Первичный':'bdvi','Завершил лечение':'bdam','Архив':'bdsl','В процессе':'bdam','Завершён':'bdgr','В наличии':'bdgr','Заканчивается':'bdam','Нет в наличии':'bdre'};
+const sbadge=s=>`<span class="badge ${STCLS[s]||'bdsl'}">${esc(s||'—')}</span>`;
+const ACCS_DEF={director:{pass:'1234',role:'director',name:'Иванов Дмитрий',ini:'ИД'},doctor:{pass:'1234',role:'doctor',name:'Петрова Анна',ini:'ПА'},admin:{pass:'1234',role:'admin',name:'Сидорова Ольга',ini:'СО'}};
+const ROLES={director:{lbl:'👑 Руководитель',grad:'linear-gradient(135deg,#7c3aed,#a78bfa)',cls:'bdvi'},doctor:{lbl:'🩺 Врач',grad:'linear-gradient(135deg,#0071c6,#36aaf5)',cls:'bdbl'},admin:{lbl:'📋 Администратор',grad:'linear-gradient(135deg,#dc2626,#fb7185)',cls:'bdre'}};
+const PERMS={director:['dash','sched','pts','emr','prp','uzi','pod','rehab','crm','tpl','docs','ana','stock','users'],doctor:['dash','sched','pts','emr','prp','uzi','pod','rehab','crm','tpl','docs'],admin:['dash','sched','pts','crm','docs']};
+const AI_SYS=`Ты — медицинский AI-ассистент клиники «АльтернативА». Специализация: ортопедия, PRP-терапия, УЗД суставов, подология, реабилитация. Отвечай только на русском языке. Используй МКБ-10. Структура протоколов: Жалобы → Анамнез → Осмотр → Заключение → Рекомендации. Не ставь диагнозы самостоятельно. Упоминай противопоказания где нужно. Будь конкретным и профессиональным.`;
+
+let CU=null, wkOff=0, curTpl='ortho', confirmCb=null;
+const AI={};
+
+// ══════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════
+function toast(msg,type=''){
+  const c=document.getElementById('tc');
+  const d=document.createElement('div');
+  d.className='toast'+(type?' '+type:'');d.textContent=msg;
+  c.appendChild(d);
+  setTimeout(()=>{d.style.cssText='opacity:0;transform:translateX(8px);transition:all .3s';setTimeout(()=>d.remove(),300)},2800);
+}
+
+// ══════════════════════════════════════════
+// MODAL
+// ══════════════════════════════════════════
+function om(id){document.getElementById(id)?.classList.add('open')}
+function cm(id){document.getElementById(id)?.classList.remove('open')}
+function confirm2(title,msg,cb){
+  document.getElementById('ok-t').textContent=title;
+  document.getElementById('ok-b').innerHTML=`<div class="al alr">⚠️ ${msg}</div><div class="mfoot"><button class="btn btns bmd" onclick="cm('m-ok')">Отмена</button><button class="btn btnd bmd" onclick="confirmCb&&confirmCb();cm('m-ok')">Удалить</button></div>`;
+  confirmCb=cb;om('m-ok');
+}
+document.addEventListener('click',e=>{if(e.target.classList.contains('overlay'))e.target.classList.remove('open')});
+
+// ══════════════════════════════════════════
+// LOGIN
+// ══════════════════════════════════════════
+function pickRole(role,el){
+  document.querySelectorAll('.lrole').forEach(x=>x.classList.remove('on'));
+  el.classList.add('on');
+  document.getElementById('lu').value=role;
+}
+function login(){
+  const u=(document.getElementById('lu').value||'').trim().toLowerCase();
+  const p=document.getElementById('lp').value||'';
+  const err=document.getElementById('lerr');
+  err.classList.remove('show');
+  if(!u||!p){err.classList.add('show');return}
+  const accs=ls.g('mis_accs',ACCS_DEF);
+  const acc=accs[u];
+  if(!acc||acc.pass!==p){err.classList.add('show');return}
+  const rc=ROLES[acc.role]||ROLES.doctor;
+  CU={login:u,name:acc.name||u,role:acc.role||'doctor',ini:acc.ini||ini(acc.name||u),label:rc.lbl,grad:rc.grad,cls:rc.cls};
+  document.getElementById('login').classList.add('hide');
+  document.getElementById('app').classList.add('show');
+  initApp();
+}
+function logout(){
+  CU=null;
+  document.getElementById('app').classList.remove('show');
+  document.getElementById('login').classList.remove('hide');
+  document.getElementById('lp').value='';
+}
+
+// ══════════════════════════════════════════
+// APP INIT
+// ══════════════════════════════════════════
+function initApp(){
+  const rc=ROLES[CU.role]||ROLES.doctor;
+  ['tbav','sbav'].forEach(id=>{const el=document.getElementById(id);if(el){el.style.background=CU.grad;el.textContent=CU.ini}});
+  document.getElementById('tbname').textContent=CU.name;
+  document.getElementById('sbname2').textContent=CU.name;
+  document.getElementById('sbrole').textContent=rc.lbl;
+  const rb=document.getElementById('tbrole');rb.className='tbbadge badge '+CU.cls;rb.textContent=rc.lbl;
+  buildNav();go('dash');
+}
+const NAV=[
+  {g:'Главная',items:[{id:'dash',ico:'📊',l:'Дашборд'},{id:'sched',ico:'📅',l:'Расписание'}]},
+  {g:'Пациенты',items:[{id:'pts',ico:'👥',l:'База пациентов'},{id:'emr',ico:'📋',l:'Приём / ЭМК'},{id:'rehab',ico:'🏃',l:'Реабилитация'}]},
+  {g:'Процедуры',items:[{id:'prp',ico:'💉',l:'PRP-терапия'},{id:'uzi',ico:'🔬',l:'УЗИ суставов'},{id:'pod',ico:'🦶',l:'Подология'}]},
+  {g:'Управление',items:[{id:'crm',ico:'💬',l:'CRM'},{id:'tpl',ico:'📄',l:'Шаблоны'},{id:'docs',ico:'📁',l:'Документы'},{id:'ana',ico:'📈',l:'Аналитика'},{id:'stock',ico:'📦',l:'Склад'},{id:'users',ico:'👤',l:'Пользователи'}]}
+];
+const can=id=>CU&&(PERMS[CU.role]||[]).includes(id);
+function buildNav(){
+  const pts=DB('pts'),vis=DB('vis'),tCnt=vis.filter(v=>v.date===today()).length;
+  document.getElementById('sbnav').innerHTML=NAV.map(({g,items})=>`
+    <div class="sbsec"><span class="sbseclbl">${g}</span>
+    ${items.map(({id,ico,l})=>{
+      const locked=!can(id);
+      const cnt=id==='pts'?pts.length:id==='sched'?tCnt:null;
+      return`<div class="sbi${locked?' off':''}" id="n-${id}" onclick="go('${id}')">
+        <span class="sbi-ico">${ico}</span><span class="sbi-lbl">${l}</span>
+        ${cnt!==null?`<span class="sbcnt${cnt?'':' zero'}">${cnt}</span>`:''}
+      </div>`;
+    }).join('')}</div>`).join('');
+}
+function go(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.sbi').forEach(n=>n.classList.remove('on'));
+  document.getElementById('p-'+id)?.classList.add('on');
+  document.getElementById('n-'+id)?.classList.add('on');
+  if(!can(id)){document.getElementById('p-'+id).innerHTML=`<div class="empty"><div class="eico">🔒</div><div class="etit">Доступ ограничен</div><div class="esub">Раздел недоступен для вашей роли</div></div>`;return}
+  ({dash:rDash,sched:rSched,pts:rPts,emr:rEMR,prp:rPRP,uzi:rUZI,pod:rPod,rehab:rRehab,crm:rCRM,tpl:rTpl,docs:rDocs,ana:rAna,stock:rStock,users:rUsers})[id]?.();
+}
+
+// ══════════════════════════════════════════
+// UTILS
+// ══════════════════════════════════════════
+function ptOpts(sel=''){
+  return`<option value="">— Выберите пациента —</option>`+DB('pts').map(p=>`<option value="${p.id}"${p.id===sel?' selected':''}>${esc(p.fam+' '+p.nam)}</option>`).join('');
+}
+function barChart(data){
+  if(!data||!Object.keys(data).length)return`<div class="empty" style="padding:24px"><div class="eico">📊</div><div class="etit">Нет данных</div></div>`;
+  const e=Object.entries(data).sort((a,b)=>b[1]-a[1]).slice(0,7);
+  const mx=Math.max(...e.map(x=>x[1]));
+  return`<div class="bch">${e.map(([l,v])=>`<div class="bcr"><div class="bcl" title="${esc(l)}">${esc(l)}</div><div class="bct"><div class="bcf" style="width:${Math.round(v/mx*100)}%"></div></div><div class="bcv">${v}</div></div>`).join('')}</div>`;
+}
+function ptBanner(p){
+  if(!p)return'';
+  const full=`${p.fam} ${p.nam}${p.pat?' '+p.pat:''}`;
+  return`<div class="ptb">
+    <div class="av av-l" style="background:${ptGrad(p.id)}">${ini(full)}</div>
+    <div style="flex:1">
+      <div style="font-size:20px;font-weight:700;color:#0f172a">${esc(full)}</div>
+      <div style="font-size:12px;color:#64748b;margin-top:3px">${age(p.dob)||'—'} лет · ${esc(p.sex||'—')} · ${esc(p.tel||'—')}</div>
+      <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">${sbadge(p.status||'Активный')}${p.diag?`<span class="badge bdbl" style="font-size:10px">${esc(p.diag.substring(0,28))}</span>`:''}</div>
+    </div></div>`;
+}
+
+// ══════════════════════════════════════════
+// AI ENGINE
+// ══════════════════════════════════════════
+async function aiCall(msgs,sys){
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1500,system:sys||AI_SYS,messages:msgs})});
+    if(!r.ok){const e=await r.json();return'Ошибка API: '+(e.error?.message||r.status)}
+    const d=await r.json();return d.content?.map(c=>c.text||'').join('')||'Нет ответа';
+  }catch(e){return'Ошибка сети: '+e.message}
+}
+function initAI(id,welcome){
+  AI[id]={msgs:[],sys:AI_SYS};
+  const el=document.getElementById(id);if(!el)return;
+  el.innerHTML=`<div class="aih"><div class="aidk"></div><div class="aitl">AI-ассистент</div><span class="aibd">Claude AI</span></div>
+    <div class="aims" id="${id}-msgs"><div class="aim s"><div class="aifr">Система</div>${esc(welcome||'Готов помочь. Задайте вопрос.')}</div></div>
+    <div class="airow"><input class="aiinp" id="${id}-inp" placeholder="Введите вопрос..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();aiSend('${id}')}"><button class="aisend" id="${id}-btn" onclick="aiSend('${id}')">➤</button></div>`;
+}
+async function aiSend(id,auto){
+  const s=AI[id];if(!s)return null;
+  const inp=document.getElementById(id+'-inp');
+  const btn=document.getElementById(id+'-btn');
+  const msgs=document.getElementById(id+'-msgs');
+  const txt=auto||(inp?.value.trim()||'');
+  if(!txt)return null;
+  if(inp&&!auto)inp.value='';
+  if(btn)btn.disabled=true;
+  s.msgs.push({role:'user',content:txt});
+  const ub=document.createElement('div');ub.className='aim u';ub.innerHTML=`<div class="aifr">👨‍⚕️ Врач</div>${esc(txt)}`;
+  if(msgs){msgs.appendChild(ub);msgs.scrollTop=9999}
+  const tb=document.createElement('div');tb.className='aim b';tb.id=id+'-ty';
+  tb.innerHTML=`<div class="aity"><span></span><span></span><span></span></div>`;
+  if(msgs){msgs.appendChild(tb);msgs.scrollTop=9999}
+  const reply=await aiCall(s.msgs,s.sys);
+  document.getElementById(id+'-ty')?.remove();
+  s.msgs.push({role:'assistant',content:reply});
+  const rb=document.createElement('div');rb.className='aim b';
+  rb.innerHTML=`<div class="aifr">🤖 AI</div>${esc(reply).replace(/\n/g,'<br>')}`;
+  if(msgs){msgs.appendChild(rb);msgs.scrollTop=9999}
+  if(btn)btn.disabled=false;
+  return reply;
+}
+
+// ══════════════════════════════════════════
+// PATIENTS FORM
+// ══════════════════════════════════════════
+function ptForm(px,d={}){
+  const sel=(fld,opts,cur)=>opts.map(o=>`<option${o===cur?' selected':''}>${o}</option>`).join('');
+  return`<div class="g2">
+    <div class="fg"><label class="fl">Фамилия *</label><input class="fc" id="${px}-fam" value="${esc(d.fam||'')}" placeholder="Иванова"></div>
+    <div class="fg"><label class="fl">Имя *</label><input class="fc" id="${px}-nam" value="${esc(d.nam||'')}" placeholder="Мария"></div>
+  </div><div class="g3">
+    <div class="fg"><label class="fl">Отчество</label><input class="fc" id="${px}-pat" value="${esc(d.pat||'')}"></div>
+    <div class="fg"><label class="fl">Дата рождения</label><input class="fc" id="${px}-dob" type="date" value="${d.dob||''}"></div>
+    <div class="fg"><label class="fl">Пол</label><select class="fc" id="${px}-sex"><option${d.sex==='Ж'?' selected':''}>Ж</option><option${d.sex==='М'?' selected':''}>М</option></select></div>
+  </div><div class="g2">
+    <div class="fg"><label class="fl">Телефон</label><input class="fc" id="${px}-tel" value="${esc(d.tel||'')}" placeholder="+7 900 000-00-00"></div>
+    <div class="fg"><label class="fl">Email</label><input class="fc" id="${px}-email" type="email" value="${esc(d.email||'')}"></div>
+  </div><div class="g2">
+    <div class="fg"><label class="fl">Источник</label><select class="fc" id="${px}-src">${sel('',['Рекомендация','Яндекс','2GIS','Instagram','Telegram','ВКонтакте','Сайт','Другое'],d.src||'Рекомендация')}</select></div>
+    <div class="fg"><label class="fl">Статус</label><select class="fc" id="${px}-status">${sel('',['Активный','Наблюдается','Первичный','Завершил лечение','Архив'],d.status||'Активный')}</select></div>
+  </div>
+  <div class="fg"><label class="fl">Диагноз МКБ-10</label><input class="fc" id="${px}-diag" value="${esc(d.diag||'')}" placeholder="M17.1 — Первичный гонартроз"></div>
+  <div class="g2">
+    <div class="fg"><label class="fl">Следующий визит</label><input class="fc" id="${px}-next" type="date" value="${d.next||''}"></div>
+    <div class="fg"><label class="fl">Лечащий врач</label><input class="fc" id="${px}-doc" value="${esc(d.doc||'')}"></div>
+  </div>
+  <div class="fg"><label class="fl">Примечания / аллергии</label><textarea class="fc" id="${px}-note" rows="2">${esc(d.note||'')}</textarea></div>`;
+
+}
+function getPtForm(px){
+const v=id=>document.getElementById(`${px}-${id}`)?.value||’’;
+return{fam:v(‘fam’).trim(),nam:v(‘nam’).trim(),pat:v(‘pat’).trim(),dob:v(‘dob’),sex:v(‘sex’),tel:v(‘tel’).trim(),email:v(‘email’).trim(),src:v(‘src’),status:v(‘status’),diag:v(‘diag’).trim(),next:v(‘next’),doc:v(‘doc’).trim(),note:v(‘note’).trim()};
+}
+
+// ══════════════════════════════════════════
+// DASHBOARD
+// ══════════════════════════════════════════
+function rDash(){
+const pts=DB(‘pts’),vis=DB(‘vis’),prps=DB(‘prp’),stk=DB(‘stk’);
+const now=new Date(),tStr=today();
+const tVis=vis.filter(v=>v.date===tStr);
+const mPRP=prps.filter(p=>{if(!p.date)return false;const d=new Date(p.date+‘T12:00’);return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear()});
+const srcs={};pts.forEach(p=>srcs[p.src||‘Другое’]=(srcs[p.src||‘Другое’]||0)+1);
+const alts=prps.filter(p=>p.status===‘В процессе’).slice(0,5);
+document.getElementById(‘p-dash’).innerHTML=`
+
+  <div class="ph"><div><div class="pht">Дашборд</div><div class="phs">${now.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</div></div>
+  <div class="pha"><button class="btn btnp bmd" onclick="openVisitModal()">+ Новый приём</button></div></div>
+  <div class="g4" style="margin-bottom:18px">
+    <div class="sc" style="background:linear-gradient(135deg,#0071c6,#2563eb)"><div class="sico">👥</div><div class="sv">${pts.length}</div><div class="sl">Пациентов в базе</div></div>
+    <div class="sc" style="background:linear-gradient(135deg,#7c3aed,#8b5cf6)"><div class="sico">📅</div><div class="sv">${tVis.length}</div><div class="sl">Визитов сегодня</div></div>
+    <div class="sc" style="background:linear-gradient(135deg,#059669,#10b981)"><div class="sico">💉</div><div class="sv">${mPRP.length}</div><div class="sl">PRP в месяце</div></div>
+    <div class="sc" style="background:linear-gradient(135deg,#d97706,#f59e0b)"><div class="sico">📦</div><div class="sv">${stk.length}</div><div class="sl">Позиций склада</div></div>
+  </div>
+  <div class="g2" style="margin-bottom:18px">
+    <div class="card cp">
+      <div class="sh">Приёмы сегодня</div>
+      ${!tVis.length?`<div class="empty"><div class="eico">📅</div><div class="etit">Записей нет</div></div>`:
+      tVis.slice(0,6).map(v=>{const pt=pts.find(p=>p.id===v.ptId);return`<div style="display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid #f8fafc">
+        <div><div style="font-size:13px;font-weight:600">${esc(pt?pt.fam+' '+pt.nam:'—')}</div><div style="font-size:11px;color:#94a3b8">${esc(v.time||'')} · ${esc(v.type)}</div></div>
+        <span class="badge bdgr">Активный</span></div>`}).join('')}
+    </div>
+    <div class="aip" id="ai-dash" style="min-height:280px"></div>
+  </div>
+  <div class="g2">
+    <div class="card cp">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+        <div class="sh" style="margin:0;border:none;padding:0">Клинические алерты</div>
+        <span class="badge ${alts.length?'bdam':'bdsl'}">${alts.length}</span>
+      </div>
+      ${!alts.length?`<div class="empty" style="padding:24px"><div class="eico">✅</div><div class="etit">Алертов нет</div></div>`:
+      alts.map(r=>{const pt=pts.find(p=>p.id===r.ptId);return pt?`<div class="al ala">⚠ <b>${esc(pt.fam+' '+pt.nam)}</b> — PRP активен · ${esc(r.num)}</div>`:''}).join('')}
+    </div>
+    <div class="card cp"><div class="sh">Источники пациентов</div>${barChart(srcs)}</div>
+  </div>`;
+  initAI('ai-dash','Здравствуйте! Я AI-ассистент клиники АльтернативА. Помогу составить протокол, ответить на клинический вопрос или подготовить документ.');
+}
+
+// ══════════════════════════════════════════
+// SCHEDULE
+// ══════════════════════════════════════════
+function rSched(){
+const vis=DB(‘vis’),pts=DB(‘pts’);
+const now=new Date();
+const mon=new Date(now);mon.setDate(now.getDate()-((now.getDay()||7)-1)+wkOff*7);
+const days=Array.from({length:5},(_,i)=>{const d=new Date(mon);d.setDate(mon.getDate()+i);return d});
+const TIMES=[‘08:00’,‘09:00’,‘10:00’,‘11:00’,‘12:00’,‘13:00’,‘14:00’,‘15:00’,‘16:00’,‘17:00’];
+const DN=[‘Пн’,‘Вт’,‘Ср’,‘Чт’,‘Пт’];
+const APC=[[‘rgba(0,113,198,.08)’,’#0071c6’],[‘rgba(5,150,105,.08)’,’#059669’],[‘rgba(217,119,6,.08)’,’#d97706’],[‘rgba(220,38,38,.08)’,’#dc2626’],[‘rgba(124,58,237,.08)’,’#7c3aed’]];
+const tStr=today();
+const wlbl=`${days[0].toLocaleDateString('ru-RU',{day:'numeric',month:'long'})} — ${days[4].toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'})}`;
+let gh=`<div class="sgh"></div>`;
+days.forEach((d,i)=>{const ds=d.toISOString().split(‘T’)[0];gh+=`<div class="sgh${ds===tStr?' td':''}">${DN[i]} ${d.getDate()}.${String(d.getMonth()+1).padStart(2,'0')}</div>`});
+TIMES.forEach(t=>{
+gh+=`<div class="sgt">${t}</div>`;
+days.forEach(d=>{
+const ds=d.toISOString().split(‘T’)[0];
+const dv=vis.filter(v=>v.date===ds&&v.time===t);
+gh+=`<div class="sgc">${dv.map((v,ci)=>{const pt=pts.find(p=>p.id===v.ptId);const[bg,bc]=APC[ci%APC.length];return`<div class="apt" style="background:${bg};border-left-color:${bc}" onclick="toast('${esc(pt?pt.fam+' '+pt.nam:'?')} — ${esc(v.type)}')"><div style="font-weight:700;color:#1e293b;font-size:10px">${pt?esc(pt.fam+’ ‘+pt.nam.charAt(0)+’.’):’?’}</div><div style="color:#64748b;margin-top:1px">${esc(v.type)}</div></div>`}).join('')}</div>`;
+});
+});
+document.getElementById(‘p-sched’).innerHTML=`
+
+  <div class="ph"><div><div class="pht">Расписание</div><div class="phs">${wlbl}</div></div>
+  <div class="pha">
+    <button class="btn btns bsm" onclick="wkOff--;rSched()">← Назад</button>
+    <button class="btn btnp bmd" onclick="openVisitModal()">+ Запись</button>
+    <button class="btn btns bsm" onclick="wkOff++;rSched()">Вперёд →</button>
+  </div></div>
+  <div class="card" style="overflow:hidden">
+    <div class="sgr" style="grid-template-columns:56px repeat(5,1fr)">${gh}</div>
+  </div>`;
+}
+
+// ══════════════════════════════════════════
+// VISIT MODAL
+// ══════════════════════════════════════════
+function openVisitModal(){
+document.getElementById(‘mb-vadd’).innerHTML=`
+
+  <div class="g2">
+    <div class="fg"><label class="fl">Пациент *</label><select class="fc" id="va-pt">${ptOpts()}</select></div>
+    <div class="fg"><label class="fl">Время</label><select class="fc" id="va-time">${['08:00','08:30','09:00','09:30','10:00','10:30','11:00','11:30','12:00','13:00','14:00','15:00','16:00','17:00'].map(t=>`<option>${t}</option>`).join('')}</select></div>
+  </div>
+  <div class="g2">
+    <div class="fg"><label class="fl">Дата *</label><input class="fc" id="va-date" type="date" value="${today()}"></div>
+    <div class="fg"><label class="fl">Тип приёма</label><select class="fc" id="va-type"><option>Первичный осмотр</option><option>Повторный осмотр</option><option>PRP-инъекция</option><option>УЗИ суставов</option><option>Подология</option><option>Реабилитация</option><option>Консультация</option></select></div>
+  </div>
+  <div class="fg"><label class="fl">Примечание</label><input class="fc" id="va-note" placeholder="Цель визита..."></div>
+  <div class="mfoot"><button class="btn btns bmd" onclick="cm('m-vadd')">Отмена</button><button class="btn btnp bmd" onclick="saveVisit()">📅 Записать</button></div>`;
+  om('m-vadd');
+}
+function saveVisit(){
+  const ptId=document.getElementById('va-pt')?.value;
+  const date=document.getElementById('va-date')?.value;
+  if(!ptId||!date){toast('⚠ Выберите пациента и дату','err');return}
+  const vis=DB('vis');
+  vis.push({id:uid('v'),ptId,date,time:document.getElementById('va-time')?.value||'10:00',type:document.getElementById('va-type')?.value||'Приём',note:document.getElementById('va-note')?.value||''});
+  DBs('vis',vis);cm('m-vadd');buildNav();
+  const pt=DB('pts').find(p=>p.id===ptId);
+  toast(`✅ Записан: ${pt?pt.fam+' '+pt.nam:'пациент'}`,'ok');
+  if(document.getElementById('p-sched').classList.contains('on'))rSched();
+  if(document.getElementById('p-dash').classList.contains('on'))rDash();
+}
+
+// ══════════════════════════════════════════
+// PATIENTS
+// ══════════════════════════════════════════
+function rPts(q=’’){
+const pts=DB(‘pts’);
+const list=q?pts.filter(p=>(p.fam+’ ‘+p.nam+’ ‘+(p.tel||’’)+’ ‘+(p.diag||’’)).toLowerCase().includes(q.toLowerCase())):pts;
+const canEdit=CU?.role!==‘admin’;
+document.getElementById(‘p-pts’).innerHTML=`
+
+  <div class="ph">
+    <div><div class="pht">База пациентов</div><div class="phs">${pts.length} пациент${pts.length===1?'':pts.length<5?'а':'ов'}</div></div>
+    <div class="pha">
+      <input class="fc" style="width:210px;padding:7px 12px;font-size:12px" placeholder="🔍 Поиск..." value="${esc(q)}" oninput="rPts(this.value)">
+      ${canEdit?`<button class="btn btnp bmd" onclick="openAddPt()">+ Добавить</button>`:''}
+    </div>
+  </div>
+  <div class="card" style="overflow:hidden">
+    <table class="tbl">
+      <thead><tr><th>Пациент</th><th>Возраст</th><th>Телефон</th><th>Диагноз</th><th>Источник</th><th>Статус</th><th></th></tr></thead>
+      <tbody>
+      ${!list.length?`<tr><td colspan="7"><div class="empty"><div class="eico">👥</div><div class="etit">Пациентов нет</div><div class="esub">Добавьте первого пациента</div></div></td></tr>`:
+      list.map(p=>{const full=`${p.fam} ${p.nam}${p.pat?' '+p.pat:''}`;return`
+        <tr onclick="viewPt('${p.id}')">
+          <td><div style="display:flex;align-items:center;gap:9px">
+            <div class="av av-s" style="background:${ptGrad(p.id)}">${ini(full)}</div>
+            <div><div style="font-weight:600">${esc(full)}</div><div style="font-size:11px;color:#94a3b8">${esc(p.tel||'')}</div></div>
+          </div></td>
+          <td>${age(p.dob)||'—'} л · ${esc(p.sex||'—')}</td>
+          <td>${esc(p.tel||'—')}</td>
+          <td>${p.diag?`<span class="badge bdbl" style="font-size:10px">${esc(p.diag.substring(0,22))}</span>`:'—'}</td>
+          <td><span class="badge bdsl" style="font-size:10px">${esc(p.src||'—')}</span></td>
+          <td>${sbadge(p.status||'Активный')}</td>
+          <td onclick="event.stopPropagation()" style="text-align:right">
+            ${canEdit?`<button class="btn btng bxs" onclick="editPt('${p.id}')">✏️</button>`:''}
+          </td>
+        </tr>`}).join('')}
+      </tbody>
+    </table>
+  </div>`;
+}
+function openAddPt(){
+  document.getElementById('mb-ptadd').innerHTML=ptForm('ap')+`<div class="mfoot"><button class="btn btns bmd" onclick="cm('m-ptadd')">Отмена</button><button class="btn btnp bmd" onclick="savePt()">💾 Сохранить</button></div>`;
+  om('m-ptadd');
+}
+function savePt(){
+  const d=getPtForm('ap');
+  if(!d.fam||!d.nam){toast('⚠ Укажите фамилию и имя','err');return}
+  const pts=DB('pts');pts.unshift({...d,id:uid('pt'),created:today()});DBs('pts',pts);
+  cm('m-ptadd');rPts();buildNav();
+  toast(`✅ Пациент ${d.fam} ${d.nam} добавлен`,'ok');
+}
+function editPt(id){
+  const p=DB('pts').find(x=>x.id===id);if(!p)return;
+  document.getElementById('mb-ptedit').innerHTML=`<input type="hidden" id="ep-id" value="${id}">`+ptForm('ep',p)+`<div class="mfoot"><button class="btn btnd bxs" onclick="deletePt('${id}')">🗑 Удалить</button><div style="flex:1"></div><button class="btn btns bmd" onclick="cm('m-ptedit')">Отмена</button><button class="btn btnp bmd" onclick="updPt()">💾 Сохранить</button></div>`;
+  om('m-ptedit');
+}
+function updPt(){
+  const id=document.getElementById('ep-id')?.value;
+  const d=getPtForm('ep');
+  if(!d.fam||!d.nam){toast('⚠ Укажите фамилию и имя','err');return}
+  let pts=DB('pts');const i=pts.findIndex(p=>p.id===id);if(i<0)return;
+  pts[i]={...pts[i],...d};DBs('pts',pts);cm('m-ptedit');rPts();
+  toast('✅ Данные обновлены','ok');
+}
+function deletePt(id){
+  const p=DB('pts').find(x=>x.id===id);
+  confirm2('Удалить пациента?',`Пациент ${p?p.fam+' '+p.nam:''} будет безвозвратно удалён.`,()=>{
+    DBs('pts',DB('pts').filter(x=>x.id!==id));cm('m-ptedit');rPts();buildNav();toast('🗑 Пациент удалён');
+  });
+}
+function viewPt(id){
+  const p=DB('pts').find(x=>x.id===id);if(!p)return;
+  const full=`${p.fam} ${p.nam}${p.pat?' '+p.pat:''}`;
+  const vis=DB('vis').filter(v=>v.ptId===id).slice().reverse().slice(0,5);
+  document.getElementById('mb-ptview-t').textContent=full;
+  document.getElementById('mb-ptview').innerHTML=`${ptBanner(p)}
+  <div class="g2" style="margin-bottom:12px">
+    ${[['Дата рождения',fmtD(p.dob)],['Возраст',age(p.dob)?age(p.dob)+' лет':'—'],['Телефон',p.tel||'—'],['Email',p.email||'—'],['Источник',p.src||'—'],['Врач',p.doc||'—']].map(([l,v])=>`<div style="background:#f8fafc;padding:10px;border-radius:8px;border:1px solid #e2e8f0"><div style="font-size:9px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:3px">${l}</div><div style="font-size:13px;font-weight:600">${esc(v)}</div></div>`).join('')}
+  </div>
+  ${p.next?`<div class="al alg">📅 Следующий визит: <b>${fmtD(p.next)}</b></div>`:''}
+  ${p.note?`<div class="al ala">📝 ${esc(p.note)}</div>`:''}
+  ${vis.length?`<div class="sh" style="margin-top:14px">История визитов</div>${vis.map(v=>`<div style="display:flex;gap:12px;padding:8px 0;border-bottom:1px solid #f8fafc"><div style="font-size:11px;color:#94a3b8;min-width:100px">${fmtD(v.date)} ${esc(v.time||'')}</div><div><div style="font-size:12px;font-weight:600">${esc(v.type)}</div>${v.note?`<div style="font-size:11px;color:#64748b">${esc(v.note)}</div>`:''}</div></div>`).join('')}`:''}
+  <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px">
+    <button class="btn btns bmd" onclick="cm('m-ptview')">Закрыть</button>
+    <button class="btn btnp bmd" onclick="cm('m-ptview');editPt('${id}')">✏️ Редактировать</button>
+  </div>`;
+  om('m-ptview');
+}
+
+// ══════════════════════════════════════════
+// EMR
+// ══════════════════════════════════════════
+function rEMR(){
+document.getElementById(‘p-emr’).innerHTML=`
+
+  <div class="ph"><div><div class="pht">Приём / ЭМК</div><div class="phs">Электронная медицинская карта</div></div>
+  <div class="pha"><button class="btn btns bmd" onclick="aiSend('ai-emr','Составь шаблон первичного осмотра ортопеда для пациента с жалобами на боль в коленном суставе')">🤖 AI-протокол</button></div></div>
+  <div class="g2" style="margin-bottom:12px">
+    <div class="fg"><label class="fl">Пациент</label><select class="fc" id="emr-pt" onchange="loadEMR()">${ptOpts()}</select></div>
+  </div>
+  <div id="emr-body">
+    <div class="empty"><div class="eico">📋</div><div class="etit">Выберите пациента</div><div class="esub">Выберите пациента из списка выше для просмотра ЭМК</div></div>
+  </div>`;
+}
+function loadEMR(){
+  const id=document.getElementById('emr-pt')?.value;
+  const body=document.getElementById('emr-body');
+  if(!id){body.innerHTML=`<div class="empty"><div class="eico">📋</div><div class="etit">Выберите пациента</div></div>`;return}
+  const p=DB('pts').find(x=>x.id===id);if(!p)return;
+  const vis=DB('vis').filter(v=>v.ptId===id).slice().reverse().slice(0,5);
+  body.innerHTML=`${ptBanner(p)}
+  <div class="tabs"><div class="tab on" onclick="swTab(this,'et-exam')">🩺 Осмотр</div><div class="tab" onclick="swTab(this,'et-hist')">📋 История</div><div class="tab" onclick="swTab(this,'et-plan')">📌 План</div></div>
+  <div class="gm">
+    <div>
+      <div id="et-exam">
+        <div class="card cp" style="margin-bottom:12px">
+          <div class="sh">Жалобы</div>
+          <div class="g2">
+            <div class="fg"><label class="fl">Зона боли</label><select class="fc"><option>Коленный (правый)</option><option>Коленный (левый)</option><option>Тазобедренный</option><option>Плечевой</option><option>Голеностопный</option><option>Позвоночник</option></select></div>
+            <div class="fg"><label class="fl">Характер</label><select class="fc"><option>Ноющая</option><option>Острая</option><option>Стартовая</option><option>Жгучая</option><option>Тянущая</option></select></div>
+          </div>
+          <div class="fg"><label class="fl">ВАШ 0–10</label>
+            <div class="vas"><span style="font-size:10px;color:#94a3b8">0</span><input type="range" min="0" max="10" value="5" oninput="this.nextElementSibling.nextElementSibling.textContent=this.value"><span style="font-size:10px;color:#94a3b8">10</span><div class="vasn">5</div></div>
+          </div>
+          <div class="fg"><label class="fl">Анамнез</label><textarea class="fc" rows="2" placeholder="Давность, предшествующее лечение, аллергии..."></textarea></div>
+        </div>
+        <div class="card cp" style="margin-bottom:12px">
+          <div class="sh">Объективный осмотр</div>
+          <div class="g3">
+            <div class="fg"><label class="fl">Масса (кг)</label><input class="fc" type="number"></div>
+            <div class="fg"><label class="fl">Рост (см)</label><input class="fc" type="number"></div>
+            <div class="fg"><label class="fl">ИМТ</label><input class="fc" placeholder="—"></div>
+          </div>
+          <div class="g2">
+            <div class="fg"><label class="fl">Ось конечности</label><select class="fc"><option>Не нарушена</option><option>Варусная</option><option>Вальгусная</option></select></div>
+            <div class="fg"><label class="fl">Отёк</label><select class="fc"><option>Нет</option><option>Умеренный (+)</option><option>Выраженный (++)</option><option>+++</option></select></div>
+          </div>
+          <div class="g2">
+            <div class="fg"><label class="fl">Сгибание (°)</label><input class="fc" type="number"></div>
+            <div class="fg"><label class="fl">Разгибание (°)</label><input class="fc" type="number"></div>
+          </div>
+        </div>
+        <div class="card cp">
+          <div class="sh">Диагноз и назначения</div>
+          <div class="fg"><label class="fl">Диагноз МКБ-10</label><input class="fc" value="${esc(p.diag||'')}" placeholder="M17.1 — Первичный гонартроз"></div>
+          ${['💉 PRP-терапия','🔬 УЗИ-контроль','🏃 ЛФК / Реабилитация','💊 Медикаментозная терапия','🦶 Подология'].map(l=>`<label class="ckr"><input type="checkbox"><span>${l}</span></label>`).join('')}
+          <div style="display:flex;gap:8px;margin-top:12px">
+            <button class="btn btnp bsm" onclick="toast('✅ Протокол сохранён','ok')">💾 Сохранить осмотр</button>
+            <button class="btn btns bsm" onclick="aiSend('ai-emr','Составь заключение ортопеда для ${esc(p.fam+' '+p.nam)}, ${age(p.dob)||'?'} лет${p.diag?', '+p.diag:''}')">🤖 AI-заключение</button>
+          </div>
+        </div>
+      </div>
+      <div id="et-hist" style="display:none">
+        <div class="card cp">
+          <div class="sh">История визитов</div>
+          ${!vis.length?`<div class="empty"><div class="eico">📅</div><div class="etit">Визитов нет</div></div>`:
+          vis.map(v=>`<div style="display:flex;gap:12px;padding:9px 0;border-bottom:1px solid #f8fafc"><div style="font-size:11px;color:#94a3b8;min-width:110px">${fmtD(v.date)} ${esc(v.time||'')}</div><div><div style="font-size:12px;font-weight:600">${esc(v.type)}</div>${v.note?`<div style="font-size:11px;color:#64748b">${esc(v.note)}</div>`:''}</div></div>`).join('')}
+        </div>
+      </div>
+      <div id="et-plan" style="display:none">
+        <div class="card cp">
+          <div class="sh">План лечения</div>
+          <div class="stg stgb"><div class="stgt">💉 PRP-терапия</div><textarea class="fc" rows="2" placeholder="Количество инъекций, зона, интервал..." style="font-size:11px"></textarea></div>
+          <div class="stg stgg"><div class="stgt">🔬 УЗИ-контроль</div><textarea class="fc" rows="2" placeholder="Сроки, параметры оценки..." style="font-size:11px"></textarea></div>
+          <div class="stg stga"><div class="stgt">🏃 ЛФК / Реабилитация</div><textarea class="fc" rows="2" placeholder="Упражнения, нагрузка, ограничения..." style="font-size:11px"></textarea></div>
+          <button class="btn btnp bsm" onclick="toast('✅ План сохранён','ok')">💾 Сохранить план</button>
+        </div>
+      </div>
+    </div>
+    <div class="aip" id="ai-emr" style="position:sticky;top:0"></div>
+  </div>`;
+  initAI('ai-emr',`Анализирую карту: ${p.fam} ${p.nam}${p.diag?', '+p.diag:''}. Чем помочь?`);
+}
+function swTab(el,tid){
+  el.parentElement.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));el.classList.add('on');
+  ['et-exam','et-hist','et-plan'].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display='none'});
+  const t=document.getElementById(tid);if(t)t.style.display='block';
+}
+
+// ══════════════════════════════════════════
+// PRP
+// ══════════════════════════════════════════
+function rPRP(){
+const prps=DB(‘prp’),pts=DB(‘pts’);
+const now=new Date();
+const mPRP=prps.filter(p=>{if(!p.date)return false;const d=new Date(p.date+‘T12:00’);return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear()});
+document.getElementById(‘p-prp’).innerHTML=`
+
+  <div class="ph"><div><div class="pht">PRP-терапия</div><div class="phs">Протоколы инъекций</div></div>
+  <div class="pha"><button class="btn btnp bmd" onclick="openPRPModal()">+ Новый протокол</button></div></div>
+  <div class="g4" style="margin-bottom:18px">
+    <div class="sc" style="background:linear-gradient(135deg,#0071c6,#2563eb)"><div class="sico">💉</div><div class="sv">${prps.length}</div><div class="sl">Всего процедур</div></div>
+    <div class="sc" style="background:linear-gradient(135deg,#059669,#10b981)"><div class="sico">🔄</div><div class="sv">${prps.filter(p=>p.status==='В процессе').length}</div><div class="sl">Активных курсов</div></div>
+    <div class="sc" style="background:linear-gradient(135deg,#7c3aed,#8b5cf6)"><div class="sico">✅</div><div class="sv">${prps.filter(p=>p.status==='Завершён').length}</div><div class="sl">Завершённых</div></div>
+    <div class="sc" style="background:linear-gradient(135deg,#d97706,#f59e0b)"><div class="sico">📅</div><div class="sv">${mPRP.length}</div><div class="sl">В этом месяце</div></div>
+  </div>
+  <div class="card" style="overflow:hidden">
+    <table class="tbl">
+      <thead><tr><th>Пациент</th><th>Зона</th><th>Курс</th><th>Дата</th><th>Контроль</th><th>Статус</th><th></th></tr></thead>
+      <tbody>
+      ${!prps.length?`<tr><td colspan="7"><div class="empty"><div class="eico">💉</div><div class="etit">Протоколов нет</div><div class="esub">Создайте первый протокол PRP</div></div></td></tr>`:
+      prps.map(r=>{const pt=pts.find(p=>p.id===r.ptId);return`<tr>
+        <td><b>${esc(pt?pt.fam+' '+pt.nam:'—')}</b></td>
+        <td>${esc(r.zone||'—')}</td>
+        <td><span class="badge bdbl">${esc(r.num||'—')}</span></td>
+        <td>${fmtD(r.date)}</td>
+        <td><span class="badge bdsl" style="font-size:10px">${esc(r.ctrl||'—')}</span></td>
+        <td>${sbadge(r.status||'В процессе')}</td>
+        <td style="text-align:right"><button class="btn btnd bxs" onclick="delPRP('${r.id}')">🗑</button></td>
+      </tr>`}).join('')}
+      </tbody>
+    </table>
+  </div>`;
+}
+function openPRPModal(){
+  document.getElementById('mb-prp').innerHTML=`
+  <div class="g2">
+    <div class="fg"><label class="fl">Пациент *</label><select class="fc" id="prp-pt">${ptOpts()}</select></div>
+    <div class="fg"><label class="fl">Инъекция №</label><select class="fc" id="prp-num"><option>1 из 3</option><option>2 из 3</option><option>3 из 3</option><option>1 из 1</option><option>1 из 5</option><option>2 из 5</option><option>3 из 5</option></select></div>
+  </div>
+  <div class="g3">
+    <div class="fg"><label class="fl">Зона введения</label><input class="fc" id="prp-zone" placeholder="Коленный прав."></div>
+    <div class="fg"><label class="fl">Дата</label><input class="fc" id="prp-date" type="date" value="${today()}"></div>
+    <div class="fg"><label class="fl">Контроль</label><select class="fc" id="prp-ctrl"><option>УЗИ-навигация</option><option>Клинически</option></select></div>
+  </div>
+  <div class="sh">Забор крови</div>
+  <div class="g3">
+    <div class="fg"><label class="fl">Кровь (мл)</label><input class="fc" id="prp-blood" type="number" value="27"></div>
+    <div class="fg"><label class="fl">PRP (мл)</label><input class="fc" id="prp-vol" type="number" value="4"></div>
+    <div class="fg"><label class="fl">Тромбоциты ×10⁹/л</label><input class="fc" id="prp-plt" placeholder="—"></div>
+  </div>
+  <div class="sh">Противопоказания — проверка</div>
+  ${['Онкология — нет','Тромбоцитопения — нет','Активная инфекция — нет','Антикоагулянты — нет','НПВС отменены (3 дня)','Беременность — нет'].map((l,i)=>`<label class="ckr" id="ci${i}"><input type="checkbox" checked><span>${l}</span></label>`).join('')}
+  <div class="fg" style="margin-top:12px"><label class="fl">Статус курса</label><select class="fc" id="prp-status"><option>В процессе</option><option>Завершён</option></select></div>
+  <div class="fg"><label class="fl">Переносимость / примечания</label><textarea class="fc" id="prp-note" rows="2" placeholder="Хорошая. Реакционная боль возможна 1–3 дня."></textarea></div>
+  <div class="mfoot"><button class="btn btns bmd" onclick="cm('m-prp')">Отмена</button><button class="btn btnp bmd" onclick="savePRP()">💾 Сохранить протокол</button></div>`;
+  om('m-prp');
+}
+function savePRP(){
+  const ptId=document.getElementById('prp-pt')?.value;
+  if(!ptId){toast('⚠ Выберите пациента','err');return}
+  const r={id:uid('prp'),ptId,num:document.getElementById('prp-num')?.value,zone:document.getElementById('prp-zone')?.value,date:document.getElementById('prp-date')?.value||today(),ctrl:document.getElementById('prp-ctrl')?.value,blood:document.getElementById('prp-blood')?.value,vol:document.getElementById('prp-vol')?.value,plt:document.getElementById('prp-plt')?.value,status:document.getElementById('prp-status')?.value||'В процессе',note:document.getElementById('prp-note')?.value};
+  const prps=DB('prp');prps.unshift(r);DBs('prp',prps);
+  cm('m-prp');rPRP();toast('✅ Протокол PRP сохранён','ok');
+}
+function delPRP(id){confirm2('Удалить протокол?','Протокол будет удалён.',()=>{DBs('prp',DB('prp').filter(x=>x.id!==id));rPRP();toast('🗑 Удалено')})}
+
+// ══════════════════════════════════════════
+// UZI
+// ══════════════════════════════════════════
+function rUZI(){
+document.getElementById(‘p-uzi’).innerHTML=`
+
+  <div class="ph"><div><div class="pht">УЗИ-диагностика</div><div class="phs">Протоколы ультразвукового исследования суставов</div></div></div>
+  <div class="gm">
+    <div class="card cp">
+      <div class="sh">Протокол УЗИ суставов</div>
+      <div class="g2">
+        <div class="fg"><label class="fl">Пациент</label><select class="fc" id="uzi-pt">${ptOpts()}</select></div>
+        <div class="fg"><label class="fl">Сустав</label><select class="fc" id="uzi-joint"><option>Коленный</option><option>Тазобедренный</option><option>Плечевой</option><option>Голеностопный</option><option>Лучезапястный</option></select></div>
+      </div>
+      <div class="g2">
+        <div class="fg"><label class="fl">Сторона</label><select class="fc"><option>Правая</option><option>Левая</option><option>Двусторонняя</option></select></div>
+        <div class="fg"><label class="fl">Дата</label><input class="fc" type="date" value="${today()}"></div>
+      </div>
+      <div class="sh">Параметры</div>
+      <div class="g3">
+        <div class="fg"><label class="fl">Щель медиально (мм)</label><input class="fc" type="number" step="0.1" placeholder="— (норма ≥4)"></div>
+        <div class="fg"><label class="fl">Хрящ (мм)</label><input class="fc" type="number" step="0.1" placeholder="— (норма 2-4)"></div>
+        <div class="fg"><label class="fl">Выпот (мл)</label><input class="fc" type="number" step="0.1" placeholder="—"></div>
+      </div>
+      <div class="g2">
+        <div class="fg"><label class="fl">Синовия (мм)</label><input class="fc" type="number" step="0.1" placeholder="— (норма ≤2)"></div>
+        <div class="fg"><label class="fl">Остеофиты</label><select class="fc"><option>Нет</option><option>Единичные</option><option>Множественные</option></select></div>
+      </div>
+      <div class="fg"><label class="fl">Заключение</label><textarea class="fc" id="uzi-concl" rows="3" placeholder="Эхо-признаки..."></textarea></div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btnp bsm" onclick="toast('✅ Протокол УЗИ сохранён','ok')">💾 Сохранить</button>
+        <button class="btn btns bsm" onclick="aiUZI()">🤖 AI-заключение</button>
+      </div>
+    </div>
+    <div class="aip" id="ai-uzi"></div>
+  </div>`;
+  initAI('ai-uzi','Готов составить заключение УЗИ или ответить на вопросы по ультразвуковой диагностике суставов.');
+}
+async function aiUZI(){
+  const joint=document.getElementById('uzi-joint')?.value||'коленный';
+  const reply=await aiSend('ai-uzi',`Составь эхографическое заключение УЗИ ${joint} сустава с признаками артроза 2 степени, умеренным синовитом.`);
+  if(reply){const e=document.getElementById('uzi-concl');if(e)e.value=reply.substring(0,500)}
+}
+
+// ══════════════════════════════════════════
+// PODOLOGY
+// ══════════════════════════════════════════
+function rPod(){
+document.getElementById(‘p-pod’).innerHTML=`
+
+  <div class="ph"><div><div class="pht">Подология</div><div class="phs">Протоколы осмотра и лечения</div></div></div>
+  <div class="g2">
+    <div class="card cp">
+      <div class="sh">Протокол осмотра</div>
+      <div class="fg"><label class="fl">Пациент</label><select class="fc">${ptOpts()}</select></div>
+      <div class="sh">Состояние кожи</div>
+      ${['Гиперкератоз','Трещины','Мозоли / натоптыши','Грибковое поражение','Мацерация межпальцевых промежутков'].map(l=>`<label class="ckr"><input type="checkbox"><span>${l}</span></label>`).join('')}
+      <div class="sh" style="margin-top:10px">Деформации</div>
+      <div class="g2">
+        <div class="fg"><label class="fl">Hallux valgus</label><select class="fc"><option>Нет</option><option>I степень</option><option>II степень</option><option>III степень</option></select></div>
+        <div class="fg"><label class="fl">Плоскостопие</label><select class="fc"><option>Нет</option><option>I степень</option><option>II степень</option><option>III степень</option></select></div>
+      </div>
+      <div class="sh">Манипуляции</div>
+      ${['Аппаратная обработка гиперкератоза','Обработка ногтевых пластин','Удаление мозолей','Антисептическая обработка','Коррекция скобой'].map(l=>`<label class="ckr"><input type="checkbox"><span>${l}</span></label>`).join('')}
+      <div class="fg" style="margin-top:12px"><label class="fl">Рекомендации</label><textarea class="fc" rows="2" placeholder="Уход дома, обувь, следующий визит..."></textarea></div>
+      <button class="btn btnp bsm" style="margin-top:4px" onclick="toast('✅ Протокол подологии сохранён','ok')">💾 Сохранить</button>
+    </div>
+    <div>
+      <div class="card cp" style="margin-bottom:12px">
+        <div class="sh">Фото до / после</div>
+        <div class="g2">${['До','После'].map(l=>`<div style="border:2px dashed #e2e8f0;border-radius:8px;height:100px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;transition:.15s" onmouseover="this.style.borderColor='#0071c6';this.style.background='#eff6ff'" onmouseout="this.style.borderColor='#e2e8f0';this.style.background=''"><span style="font-size:28px">📷</span><span style="font-size:11px;color:#94a3b8">${l}</span></div>`).join('')}</div>
+      </div>
+      <div class="card cp">
+        <div class="sh">Следующий визит</div>
+        <div class="g2">
+          <div class="fg"><label class="fl">Через (дней)</label><input class="fc" type="number" value="30"></div>
+          <div class="fg"><label class="fl">Тип</label><select class="fc"><option>Контрольный</option><option>Повторная обработка</option></select></div>
+        </div>
+        <button class="btn btns bsm" style="width:100%" onclick="toast('📅 Визит запланирован','ok')">📅 Запланировать</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ══════════════════════════════════════════
+// REHAB
+// ══════════════════════════════════════════
+function rRehab(){
+document.getElementById(‘p-rehab’).innerHTML=`
+
+  <div class="ph"><div><div class="pht">Реабилитация</div><div class="phs">Индивидуальные планы восстановления</div></div>
+  <div class="pha"><button class="btn btns bmd" onclick="aiSend('ai-rehab','Составь 3-этапный план реабилитации после PRP-терапии коленного сустава при гонартрозе 2 степени')">🤖 AI-план</button></div></div>
+  <div class="gm">
+    <div class="card cp">
+      <div class="sh">Индивидуальный план реабилитации</div>
+      <div class="fg"><label class="fl">Пациент</label><select class="fc" id="rehab-pt">${ptOpts()}</select></div>
+      <div class="fg"><label class="fl">Исходный ВАШ 0–10</label>
+        <div class="vas"><span style="font-size:10px;color:#94a3b8">0</span><input type="range" min="0" max="10" value="6" oninput="this.nextElementSibling.nextElementSibling.textContent=this.value"><span style="font-size:10px;color:#94a3b8">10</span><div class="vasn">6</div></div>
+      </div>
+      <div class="stg stgb">
+        <div class="stgt">Этап 1 — Ранний (1–2 нед.)</div>
+        <div style="font-size:10px;color:#94a3b8;margin-bottom:8px">Уменьшение боли, отёка, профилактика атрофии</div>
+        <textarea class="fc" rows="2" placeholder="Упражнения, физиотерапия, ограничения..." style="font-size:11px"></textarea>
+      </div>
+      <div class="stg stgg">
+        <div class="stgt">Этап 2 — Восстановительный (3–8 нед.)</div>
+        <div style="font-size:10px;color:#94a3b8;margin-bottom:8px">Объём движений, укрепление мышц</div>
+        <textarea class="fc" rows="2" placeholder="Упражнения, нагрузка..." style="font-size:11px"></textarea>
+      </div>
+      <div class="stg stga">
+        <div class="stgt">Этап 3 — Функциональный (2–4 мес.)</div>
+        <div style="font-size:10px;color:#94a3b8;margin-bottom:8px">Возврат к привычной активности</div>
+        <textarea class="fc" rows="2" placeholder="Критерии перехода, активность..." style="font-size:11px"></textarea>
+      </div>
+      <button class="btn btnp bsm" onclick="toast('✅ План реабилитации сохранён','ok')">💾 Сохранить план</button>
+    </div>
+    <div class="aip" id="ai-rehab"></div>
+  </div>`;
+  initAI('ai-rehab','Готов составить план реабилитации. Укажите диагноз, возраст пациента и цели восстановления.');
+}
+
+// ══════════════════════════════════════════
+// CRM
+// ══════════════════════════════════════════
+function rCRM(){
+const pts=DB(‘pts’),now=new Date();
+const active=pts.filter(p=>p.status===‘Активный’).length;
+const newPts=pts.filter(p=>{if(!p.created)return false;const d=new Date(p.created+‘T12:00’);return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear()}).length;
+const srcs={};pts.forEach(p=>srcs[p.src||‘Другое’]=(srcs[p.src||‘Другое’]||0)+1);
+const SCRIPTS=[
+{ico:‘📞’,t:‘Первичный звонок’,body:‘Здравствуйте! Рады помочь. Вас беспокоит конкретный сустав?\nЭто первый визит к нам?\n\n[Первичный]: Отлично, записываем на первичный осмотр к ортопеду.\nУдобное время — [варианты]. Что вам подходит?’},
+{ico:‘💬’,t:‘Объяснение PRP’,body:‘PRP — это лечение собственной плазмой крови. Мы берём кровь, центрифугируем, выделяем плазму с факторами роста — и вводим в сустав под УЗИ-контролем.\n\nБолезненность минимальная, при необходимости — местная анестезия.\nКурс — 3 инъекции. Эффект нарастает 1–3 месяца.’},
+{ico:‘💰’,t:‘Возражение «Дорого»’,body:‘Понимаю. В нашу стоимость входит:\n— Врач-ортопед с опытом ___ лет\n— Введение под УЗИ-контролем — точность и безопасность\n— Наблюдение на протяжении всего курса\n— Международные расходники\n\nДоступна рассрочка. Хотите расскажу подробнее?’}
+];
+document.getElementById(‘p-crm’).innerHTML=`
+
+  <div class="ph"><div><div class="pht">CRM</div><div class="phs">Коммуникации с пациентами</div></div></div>
+  <div class="g4" style="margin-bottom:18px">
+    <div class="sc" style="background:linear-gradient(135deg,#0071c6,#2563eb)"><div class="sv">${pts.length}</div><div class="sl">Всего пациентов</div></div>
+    <div class="sc" style="background:linear-gradient(135deg,#059669,#10b981)"><div class="sv">${active}</div><div class="sl">Активных</div></div>
+    <div class="sc" style="background:linear-gradient(135deg,#dc2626,#fb7185)"><div class="sv">${newPts}</div><div class="sl">Новых в месяце</div></div>
+    <div class="sc" style="background:linear-gradient(135deg,#7c3aed,#8b5cf6)"><div class="sv">${Math.round(active/Math.max(pts.length,1)*100)}%</div><div class="sl">Удержание</div></div>
+  </div>
+  <div class="g2" style="margin-bottom:18px">
+    <div class="card cp">
+      <div class="sh">AI-ответ на сообщение пациента</div>
+      <div class="fg"><label class="fl">Сообщение от пациента</label><textarea class="fc" id="crm-msg" rows="3" placeholder="Вставьте вопрос или жалобу пациента..."></textarea></div>
+      <button class="btn btnp bsm" id="crm-btn" onclick="crmAI()">🤖 Сформировать ответ</button>
+      <div id="crm-reply" style="display:none;margin-top:14px">
+        <div class="al alg" style="margin-bottom:8px">✅ AI-ответ готов</div>
+        <div id="crm-reply-text" style="background:#f8fafc;border-radius:8px;padding:12px;font-size:13px;line-height:1.7;border:1px solid #e2e8f0;white-space:pre-wrap"></div>
+        <div style="display:flex;gap:7px;margin-top:8px">
+          <button class="btn btnp bxs" onclick="toast('📱 Отправлено пациенту','ok')">📱 Отправить</button>
+          <button class="btn btns bxs" onclick="navigator.clipboard.writeText(document.getElementById('crm-reply-text').textContent).then(()=>toast('📋 Скопировано'))">📋 Копировать</button>
+          <button class="btn btng bxs" onclick="document.getElementById('crm-reply').style.display='none'">✕</button>
+        </div>
+      </div>
+    </div>
+    <div class="card cp"><div class="sh">Источники пациентов</div>${barChart(srcs)}</div>
+  </div>
+  <div class="card cp">
+    <div class="sh">Скрипты администратора</div>
+    <div class="g3">${SCRIPTS.map(s=>`<details style="border-radius:8px;border:1px solid #e2e8f0;overflow:hidden">
+      <summary style="display:flex;align-items:center;gap:8px;padding:10px 14px;cursor:pointer;background:#f8fafc;user-select:none;font-size:13px;font-weight:600"><span style="font-size:18px">${s.ico}</span> ${s.t}</summary>
+      <div style="padding:12px 14px;font-size:13px;line-height:1.7;white-space:pre-line;color:#334155;border-top:1px solid #e2e8f0">${esc(s.body)}</div>
+    </details>`).join('')}</div>
+  </div>`;
+}
+async function crmAI(){
+  const msg=document.getElementById('crm-msg')?.value.trim();
+  if(!msg){toast('⚠ Введите сообщение пациента','err');return}
+  const btn=document.getElementById('crm-btn');
+  btn.disabled=true;btn.textContent='⏳ Генерирую...';
+  const reply=await aiCall([{role:'user',content:`Пациент клиники АльтернативА написал: "${msg}"\nСоставь профессиональный, вежливый ответ от имени администратора клиники. Отвечай по-русски.`}],AI_SYS);
+  btn.disabled=false;btn.textContent='🤖 Сформировать ответ';
+  document.getElementById('crm-reply').style.display='block';
+  document.getElementById('crm-reply-text').textContent=reply;
+}
+
+// ══════════════════════════════════════════
+// TEMPLATES
+// ══════════════════════════════════════════
+const TPLS={
+ortho:{ico:‘🩺’,name:‘Осмотр ортопеда’,bg:’#eff6ff’,txt:`ПРОТОКОЛ ПЕРВИЧНОГО ОСМОТРА ОРТОПЕДА\n\nДата: ___  ФИО: ___  Возраст: ___ Пол: М/Ж\n\nЖАЛОБЫ:\nЗона: ___  ВАШ: ___/10\nХарактер: ноющая / острая / стартовая\n\nАНАМНЕЗ:\nДавность: ___  Лечение: ___\nАллергии: ___  Препараты: ___\n\nОСМОТР:\nМасса: ___ кг  Рост: ___ см  ИМТ: ___\nОсь: норма / варус / вальгус\nОтёк: нет / + / ++\nСгибание: ___ °  Разгибание: ___ °\n\nДИАГНОЗ (МКБ-10): ___\n\nПЛАН:\n☐ PRP: ___ инъекций\n☐ УЗИ-контроль\n☐ ЛФК\n☐ Контроль через: ___\n\nПодпись: ___`},
+prp:{ico:‘💉’,name:‘Протокол PRP’,bg:’#f0fdf4’,txt:`ПРОТОКОЛ PRP-ТЕРАПИИ\n\nДата: ___  Пациент: ___\nВрач: ___  Инъекция: ___ из ___\n\nПРОТИВОПОКАЗАНИЯ:\n☐ Онкология — нет  ☐ Тромбоцитопения — нет\n☐ Инфекция — нет  ☐ НПВС отменены — да\n\nЗАБОР:\nКровь: ___ мл  Пробирки: ___ шт.\nЦентрифуга: ___ об/мин × ___ мин\nPRP: ___ мл  Тромбоциты: ___ ×10⁹/л\n\nПРОЦЕДУРА:\nЗона: ___  Анестезия: нет / местная\nКонтроль: УЗИ / клинически\nВведено: ___ мл\n\nПЕРЕНОСИМОСТЬ: хорошая\n\nРЕКОМЕНДАЦИИ:\n— НПВС: ___ дней  — Тепло: 48 ч\n— Нагрузка: ___ дней\n— Следующая через: ___\n\nВрач: ___  Пациент: ___`},
+uzi:{ico:‘🔬’,name:‘УЗИ суставов’,bg:’#eff6ff’,txt:`ПРОТОКОЛ УЗИ СУСТАВОВ\n\nДата: ___  Врач УЗД: ___\nАппарат: ___  Датчик: ___ МГц\nПациент: ___\n\nСустав: коленный / тазобедренный / плечевой\nСторона: правая / левая / двустор.\n\nСУСТАВНАЯ ЩЕЛЬ:\n— медиально: ___ мм (норма ≥4 мм)\n— латерально: ___ мм\n\nХРЯЩ:\n— толщина: ___ мм (норма 2-4 мм)\n— эхогенность: норма / снижена\n\nВЫПОТ:\n— нет / ___ мл\n\nСИНОВИЯ: ___ мм (норма ≤2)\n\nОСТЕОФИТЫ: нет / есть\n\nЗАКЛЮЧЕНИЕ:\nЭхо-признаки артроза ___ ст.\n\nРЕКОМЕНДАЦИИ: ___\n\nВрач УЗД: ___`},
+pod:{ico:‘🦶’,name:‘Подология’,bg:’#fffbeb’,txt:`ПРОТОКОЛ ПОДОЛОГИИ\n\nДата: ___  Подолог: ___\nПациент: ___  ДР: ___\n\nЖАЛОБЫ: ___\n\nОСМОТР:\nГиперкератоз: нет / есть: ___\nТрещины: нет / есть: ___\nМозоли: нет / есть: ___\nГриб. поражение: нет / есть: ___\n\nНОГТИ правой: 1___ 2___ 3___ 4___ 5___\nНОГТИ левой: 1___ 2___ 3___ 4___ 5___\n\nДЕФОРМАЦИИ:\nHallux valgus: нет / I / II / III\nПлоскостопие: нет / I / II / III\nПяточная шпора: нет / есть\n\nМАНИПУЛЯЦИИ:\n☐ Обработка гиперкератоза\n☐ Обработка ногтей\n☐ Удаление мозолей\n\nРЕКОМЕНДАЦИИ: ___\nСледующий визит через: ___\n\nПодпись: ___`},
+rehab:{ico:‘🏃’,name:‘Реабилитация’,bg:’#f5f3ff’,txt:`ПЛАН РЕАБИЛИТАЦИИ\n\nДата: ___  Реабилитолог: ___\nПациент: ___  Диагноз: ___\n\nВАШ исходный: ___ / 10\nОМД: ___  Мышечная сила: ___\n\nЭТАП 1 — РАННИЙ (1-2 нед.)\nЗадачи: боль, отёк, атрофия\n1. ___ — ___ раз × ___ подходов\n2. ___ — ___ раз × ___ подходов\nФизиотерапия: ___\n\nЭТАП 2 — ВОССТАНОВИТЕЛЬНЫЙ (3-8 нед.)\nЗадачи: ОМД, укрепление мышц\n1. ___ — ___ раз × ___ подходов\n2. ___ — ___ раз × ___ подходов\n\nЭТАП 3 — ФУНКЦИОНАЛЬНЫЙ (2-4 мес.)\nЗадачи: возврат к активности\n___\n\nКОНТРОЛЬ:\n— 2 нед: ___  — 1 мес: ___  — 3 мес: ___\n\nПодпись: ___`},
+memo:{ico:‘📱’,name:‘Памятка пациенту’,bg:’#f0fdf4’,txt:`Уважаемый(ая) [Имя]!\n\nНапоминаем о PRP-терапии\nДата и время: ___\n\nКАК ПОДГОТОВИТЬСЯ:\n✓ За 3 дня — отменить НПВС\n  (аспирин, ибупрофен, диклофенак)\n✓ За 2 дня — без алкоголя\n✓ В день процедуры:\n  — лёгкий завтрак (не голодать!)\n  — удобная одежда\n\nПОСЛЕ ПРОЦЕДУРЫ:\n⚠ Боль 1–3 дня — это нормально\n⚠ Без НПВС ещё ___ дней\n⚠ Без тепла 48 ч\n\nСледующая инъекция: ___\n\nКлиника «АльтернативА» 🏥\n📞 ___`},
+consent:{ico:‘✍️’,name:‘Согласие на PRP’,bg:’#fff5f5’,txt:`ИНФОРМИРОВАННОЕ СОГЛАСИЕ НА PRP\n\nЯ, ___, ДР: ___\n\nМне разъяснено:\n— PRP — плазма из моей крови\n— Введение под УЗИ-контролем\n\nВозможные реакции:\n— Боль 24-72 ч — норма\n— Временный отёк\n— Редко: инфекция\n\nОтсутствие противопоказаний:\n☐ Онкология — нет\n☐ Тромбоцитопения — нет\n☐ Беременность — нет\n☐ НПВС отменены — да\n\nДАЮ СОГЛАСИЕ\n\nПодпись: ___  Дата: ___\nВрач: ___`},
+epic:{ico:‘📋’,name:‘Выписной эпикриз’,bg:’#f8fafc’,txt:`ВЫПИСНОЙ ЭПИКРИЗ\n\nДата: ___  Врач: ___\nПациент: ___  ДР: ___\n\nДИАГНОЗ (МКБ-10): ___\n\nПЕРИОД ЛЕЧЕНИЯ: ___ — ___\n\nПРОВЕДЁНО ЛЕЧЕНИЕ:\n— PRP: ___ инъекций\n— УЗИ-контроль: ___\n— ЛФК: ___\n\nДИНАМИКА:\nВАШ: ___ → ___ / 10\nОМД: ___\n\nРЕЗУЛЬТАТ:\n☐ Значительное улучшение\n☐ Улучшение\n☐ Без динамики\n\nРЕКОМЕНДАЦИИ:\n1. ___\n2. ___\n\nКонтроль: ___\n\nВрач: ___  Печать: ___`}
+};
+
+function rTpl(){
+document.getElementById(‘p-tpl’).innerHTML=`
+
+  <div class="ph"><div><div class="pht">Шаблоны протоколов</div><div class="phs">${Object.keys(TPLS).length} шаблонов + AI-заполнение</div></div></div>
+  <div style="display:grid;grid-template-columns:210px 1fr 280px;gap:16px">
+    <div id="tpl-list">${Object.entries(TPLS).map(([k,t])=>`<div class="ti${k===curTpl?' on':''}" id="ti-${k}" onclick="loadTpl('${k}')"><div class="tii" style="background:${t.bg}">${t.ico}</div><div style="min-width:0"><div style="font-size:12px;font-weight:700;color:#1e293b">${t.name}</div></div></div>`).join('')}</div>
+    <div class="card cp" style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div style="font-size:14px;font-weight:700;color:#0f172a" id="tpl-name">${TPLS[curTpl].name}</div>
+        <div style="display:flex;gap:7px">
+          <button class="btn btns bsm" onclick="navigator.clipboard.writeText(document.getElementById('tpl-body').value).then(()=>toast('📋 Скопировано'))">📋 Копировать</button>
+          <button class="btn btnp bsm" id="tpl-ai-btn" onclick="aiTplFill()">🤖 AI-заполнить</button>
+        </div>
+      </div>
+      <textarea id="tpl-body" class="fc" style="flex:1;min-height:420px;font-family:monospace;font-size:11px;line-height:1.7;resize:vertical">${TPLS[curTpl].txt}</textarea>
+    </div>
+    <div class="aip" id="ai-tpl"></div>
+  </div>`;
+  initAI('ai-tpl','Могу заполнить шаблон реалистичными данными или помочь составить документ.');
+}
+function loadTpl(k){
+  document.querySelectorAll('.ti').forEach(x=>x.classList.remove('on'));
+  document.getElementById('ti-'+k)?.classList.add('on');
+  curTpl=k;
+  document.getElementById('tpl-name').textContent=TPLS[k].name;
+  document.getElementById('tpl-body').value=TPLS[k].txt;
+}
+async function aiTplFill(){
+  const btn=document.getElementById('tpl-ai-btn');
+  btn.disabled=true;btn.textContent='⏳ Генерирую...';
+  const t=TPLS[curTpl];
+  const reply=await aiCall([{role:'user',content:`Заполни шаблон "${t.name}" реалистичными демо-данными для клиники ортопедии:\n\n${t.txt}`}],AI_SYS);
+  btn.disabled=false;btn.textContent='🤖 AI-заполнить';
+  if(reply)document.getElementById('tpl-body').value=reply;
+}
+
+// ══════════════════════════════════════════
+// DOCUMENTS
+// ══════════════════════════════════════════
+function rDocs(){
+document.getElementById(‘p-docs’).innerHTML=`
+
+  <div class="ph"><div><div class="pht">Документы</div><div class="phs">AI-генерация медицинских документов</div></div></div>
+  <div class="g2">
+    <div class="card cp">
+      <div class="sh">Генерация документа</div>
+      <div class="fg"><label class="fl">Тип документа</label><select class="fc" id="doc-type">
+        ${['Протокол первичного осмотра ортопеда','Протокол PRP-терапии','Протокол УЗИ суставов','Выписной эпикриз','Информированное согласие на PRP','Индивидуальный план реабилитации','Памятка: подготовка к PRP','Направление к специалисту','Выписка из ЭМК'].map(d=>`<option>${d}</option>`).join('')}
+      </select></div>
+      <div class="fg"><label class="fl">Пациент</label><select class="fc" id="doc-pt">${ptOpts()}</select></div>
+      <div class="fg"><label class="fl">Дополнительные данные</label><textarea class="fc" id="doc-extra" rows="2" placeholder="Диагноз, особые данные для AI..."></textarea></div>
+      <button class="btn btnp bmd" id="doc-btn" onclick="genDoc()">🤖 Сгенерировать документ</button>
+      <div id="doc-out" style="display:none;margin-top:14px">
+        <div class="al alg" style="margin-bottom:8px">✅ Документ готов</div>
+        <pre id="doc-txt" style="background:#f8fafc;border-radius:8px;padding:14px;font-size:11px;font-family:monospace;line-height:1.7;max-height:300px;overflow-y:auto;border:1px solid #e2e8f0;white-space:pre-wrap;color:#334155"></pre>
+        <div style="display:flex;gap:7px;margin-top:10px">
+          <button class="btn btnp bxs" onclick="toast('💾 Сохранено','ok')">💾 Сохранить</button>
+          <button class="btn btns bxs" onclick="navigator.clipboard.writeText(document.getElementById('doc-txt').textContent).then(()=>toast('📋 Скопировано'))">📋 Копировать</button>
+        </div>
+      </div>
+    </div>
+    <div class="card cp">
+      <div class="sh">Быстрые скрипты</div>
+      ${[{ico:'📞',t:'Первичный звонок',d:'Скрипт записи нового пациента'},{ico:'📱',t:'Памятка перед PRP',d:'Отправить пациенту за 3 дня'},{ico:'✉️',t:'Follow-up после PRP',d:'Проверка состояния пациента'},{ico:'📊',t:'Отчёт за месяц',d:'Шаблон управленческого отчёта'}].map(s=>`
+      <div style="display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:8px;border:1px solid #e2e8f0;margin-bottom:8px;cursor:pointer;transition:.15s" onmouseover="this.style.borderColor='#0071c6';this.style.background='#eff6ff'" onmouseout="this.style.borderColor='#e2e8f0';this.style.background=''">
+        <div style="width:34px;height:34px;border-radius:8px;background:#eff6ff;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">${s.ico}</div>
+        <div style="flex:1"><div style="font-size:13px;font-weight:600">${s.t}</div><div style="font-size:11px;color:#94a3b8">${s.d}</div></div>
+        <button class="btn btns bxs" onclick="toast('📋 Скрипт: ${s.t}')">→</button>
+      </div>`).join('')}
+    </div>
+  </div>`;
+}
+async function genDoc(){
+  const tp=document.getElementById('doc-type')?.value;
+  const ptId=document.getElementById('doc-pt')?.value;
+  const extra=document.getElementById('doc-extra')?.value||'';
+  const pts=DB('pts');const pt=pts.find(p=>p.id===ptId);
+  const ctx=pt?`${pt.fam} ${pt.nam}, ${age(pt.dob)||'?'} лет${pt.diag?', '+pt.diag:''}`:'пациент клиники';
+  const btn=document.getElementById('doc-btn');
+  btn.disabled=true;btn.textContent='⏳ Генерирую...';
+  document.getElementById('doc-out').style.display='block';
+  document.getElementById('doc-txt').textContent='Генерирую документ, подождите...';
+  const reply=await aiCall([{role:'user',content:`Составь «${tp}» для: ${ctx}. ${extra}\nДокумент должен быть профессиональным, заполненным реалистичными данными, готовым к использованию.`}],AI_SYS);
+  btn.disabled=false;btn.textContent='🤖 Сгенерировать документ';
+  document.getElementById('doc-txt').textContent=reply;
+}
+
+// ══════════════════════════════════════════
+// ANALYTICS
+// ══════════════════════════════════════════
+function rAna(){
+const pts=DB(‘pts’),prps=DB(‘prp’),vis=DB(‘vis’),stk=DB(‘stk’);
+const now=new Date();
+const diags={},srcs={},statuses={};
+pts.forEach(p=>{
+if(p.diag){const k=p.diag.split(’ ‘).slice(0,2).join(’ ’);diags[k]=(diags[k]||0)+1}
+srcs[p.src||‘Другое’]=(srcs[p.src||‘Другое’]||0)+1;
+statuses[p.status||‘Активный’]=(statuses[p.status||‘Активный’]||0)+1;
+});
+const mPts=pts.filter(p=>{if(!p.created)return false;const d=new Date(p.created+‘T12:00’);return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear()}).length;
+document.getElementById(‘p-ana’).innerHTML=`
+
+  <div class="ph"><div><div class="pht">Аналитика</div><div class="phs">Данные в реальном времени</div></div></div>
+  <div class="g4" style="margin-bottom:18px">
+    <div class="sc" style="background:linear-gradient(135deg,#0071c6,#2563eb)"><div class="sico">👥</div><div class="sv">${pts.length}</div><div class="sl">Пациентов</div></div>
+    <div class="sc" style="background:linear-gradient(135deg,#059669,#10b981)"><div class="sico">💉</div><div class="sv">${prps.length}</div><div class="sl">PRP процедур</div></div>
+    <div class="sc" style="background:linear-gradient(135deg,#7c3aed,#8b5cf6)"><div class="sico">📅</div><div class="sv">${vis.length}</div><div class="sl">Визитов</div></div>
+    <div class="sc" style="background:linear-gradient(135deg,#d97706,#f59e0b)"><div class="sico">📅</div><div class="sv">${mPts}</div><div class="sl">Новых в месяце</div></div>
+  </div>
+  <div class="g3" style="margin-bottom:16px">
+    <div class="card cp"><div class="sh">Диагнозы МКБ-10</div>${barChart(diags)}</div>
+    <div class="card cp"><div class="sh">Источники пациентов</div>${barChart(srcs)}</div>
+    <div class="card cp"><div class="sh">Статусы пациентов</div>${barChart(statuses)}</div>
+  </div>
+  <div class="card cp">
+    <div class="sh">AI-аналитика</div>
+    <div class="al alb">📊 AI может проанализировать данные и дать рекомендации по развитию клиники.</div>
+    <button class="btn btnp bsm" onclick="aiAna()">🤖 Запросить AI-анализ</button>
+    <div id="ana-result" style="margin-top:12px;display:none"></div>
+  </div>`;
+}
+async function aiAna(){
+  const pts=DB('pts'),prps=DB('prp');
+  const res=document.getElementById('ana-result');
+  res.style.display='block';res.innerHTML='<div class="al alb">⏳ Анализирую данные...</div>';
+  const reply=await aiCall([{role:'user',content:`Проанализируй данные клиники ортопедии «АльтернативА»:\n- Пациентов: ${pts.length}\n- PRP процедур: ${prps.length}\n- Активных: ${pts.filter(p=>p.status==='Активный').length}\n\nДай 3-5 конкретных рекомендаций по развитию клиники.`}],AI_SYS);
+  res.innerHTML=`<div style="background:#f8fafc;border-radius:8px;padding:14px;font-size:13px;line-height:1.7;border:1px solid #e2e8f0;white-space:pre-wrap">${esc(reply)}</div>`;
+}
+
+// ══════════════════════════════════════════
+// STOCK
+// ══════════════════════════════════════════
+function rStock(){
+const stk=DB(‘stk’);
+document.getElementById(‘p-stock’).innerHTML=`
+
+  <div class="ph"><div><div class="pht">Склад</div><div class="phs">Учёт расходных материалов</div></div>
+  <div class="pha"><button class="btn btnp bmd" onclick="openStockModal()">+ Приход</button></div></div>
+  <div class="g3" style="margin-bottom:18px">
+    <div class="sc" style="background:linear-gradient(135deg,#0071c6,#2563eb)"><div class="sv">${stk.length}</div><div class="sl">Позиций</div></div>
+    <div class="sc" style="background:linear-gradient(135deg,#059669,#10b981)"><div class="sv">${stk.filter(s=>s.status==='В наличии').length}</div><div class="sl">В наличии</div></div>
+    <div class="sc" style="background:linear-gradient(135deg,#dc2626,#fb7185)"><div class="sv">${stk.filter(s=>s.status==='Нет в наличии').length}</div><div class="sl">Нет в наличии</div></div>
+  </div>
+  ${stk.filter(s=>s.status==='Заканчивается').length?`<div class="al ala" style="margin-bottom:14px">⚠ ${stk.filter(s=>s.status==='Заканчивается').length} позиций заканчивается — нужен заказ!</div>`:''}
+  <div class="card" style="overflow:hidden">
+    <table class="tbl">
+      <thead><tr><th>Наименование</th><th>Категория</th><th>Партия</th><th>Срок год.</th><th>Кол-во</th><th>Статус</th><th></th></tr></thead>
+      <tbody>
+      ${!stk.length?`<tr><td colspan="7"><div class="empty"><div class="eico">📦</div><div class="etit">Склад пуст</div><div class="esub">Добавьте первую позицию через кнопку «Приход»</div></div></td></tr>`:
+      stk.map(s=>`<tr>
+        <td><b>${esc(s.name)}</b></td>
+        <td><span class="badge bdsl" style="font-size:10px">${esc(s.cat||'—')}</span></td>
+        <td style="font-family:monospace;font-size:11px;color:#94a3b8">${esc(s.lot||'—')}</td>
+        <td>${fmtD(s.exp)}</td>
+        <td style="font-weight:600">${esc(s.qty||'—')}</td>
+        <td>${sbadge(s.status||'В наличии')}</td>
+        <td style="text-align:right"><button class="btn btnd bxs" onclick="delStock('${s.id}')">🗑</button></td>
+      </tr>`).join('')}
+      </tbody>
+    </table>
+  </div>`;
+}
+function openStockModal(){
+  document.getElementById('mb-stock').innerHTML=`
+  <div class="fg"><label class="fl">Наименование *</label><input class="fc" id="sk-name" placeholder="Пробирки Regen Lab ACP®"></div>
+  <div class="g3">
+    <div class="fg"><label class="fl">Количество</label><input class="fc" id="sk-qty" type="number" placeholder="10"></div>
+    <div class="fg"><label class="fl">Партия / LOT</label><input class="fc" id="sk-lot" placeholder="L240301"></div>
+    <div class="fg"><label class="fl">Срок годности</label><input class="fc" id="sk-exp" type="date"></div>
+  </div>
+  <div class="g2">
+    <div class="fg"><label class="fl">Категория</label><select class="fc" id="sk-cat"><option>Расходные материалы PRP</option><option>Расходные УЗИ</option><option>Анестетики</option><option>Антисептики</option><option>Перевязочные</option><option>Другое</option></select></div>
+    <div class="fg"><label class="fl">Статус</label><select class="fc" id="sk-status"><option>В наличии</option><option>Заканчивается</option><option>Нет в наличии</option></select></div>
+  </div>
+  <div class="mfoot"><button class="btn btns bmd" onclick="cm('m-stock')">Отмена</button><button class="btn btnp bmd" onclick="saveStock()">📦 Оформить приход</button></div>`;
+  om('m-stock');
+}
+function saveStock(){
+  const name=document.getElementById('sk-name')?.value.trim();
+  if(!name){toast('⚠ Укажите наименование','err');return}
+  const s={id:uid('sk'),name,qty:document.getElementById('sk-qty')?.value,lot:document.getElementById('sk-lot')?.value,exp:document.getElementById('sk-exp')?.value,cat:document.getElementById('sk-cat')?.value,status:document.getElementById('sk-status')?.value||'В наличии'};
+  const stk=DB('stk');stk.unshift(s);DBs('stk',stk);
+  cm('m-stock');rStock();toast('✅ Позиция добавлена на склад','ok');
+}
+function delStock(id){confirm2('Удалить позицию?','Позиция будет удалена со склада.',()=>{DBs('stk',DB('stk').filter(x=>x.id!==id));rStock();toast('🗑 Удалено')})}
+
+// ══════════════════════════════════════════
+// USERS
+// ══════════════════════════════════════════
+function rUsers(){
+const users=DB(‘users’);
+const RG={director:‘linear-gradient(135deg,#7c3aed,#a78bfa)’,doctor:‘linear-gradient(135deg,#0071c6,#36aaf5)’,admin:‘linear-gradient(135deg,#dc2626,#fb7185)’};
+const RL={director:‘👑 Руководитель’,doctor:‘🩺 Врач’,admin:‘📋 Администратор’};
+document.getElementById(‘p-users’).innerHTML=`
+
+  <div class="ph"><div><div class="pht">Пользователи</div><div class="phs">Управление доступом</div></div>
+  <div class="pha"><button class="btn btnp bmd" onclick="openUserModal()">+ Добавить</button></div></div>
+  <div class="al alv" style="margin-bottom:16px">🔐 Новые пользователи могут входить с указанным логином и паролем.</div>
+  <div class="g2" style="margin-bottom:16px">
+    <div class="card cp">
+      <div class="sh">Сотрудники (${users.length})</div>
+      ${!users.length?`<div class="empty" style="padding:24px"><div class="eico">👤</div><div class="etit">Нет сотрудников</div></div>`:
+      users.map(u=>`<div class="usr">
+        <div class="av av-s" style="background:${RG[u.role]||'#666'}">${ini(u.name)}</div>
+        <div style="flex:1"><div style="font-size:13px;font-weight:600">${esc(u.name)}</div><div style="font-size:11px;color:#94a3b8">${esc(u.login)} · ${esc(u.pos||RL[u.role]||u.role)}</div></div>
+        <span class="badge ${u.role==='director'?'bdvi':u.role==='doctor'?'bdbl':'bdre'}">${RL[u.role]||u.role}</span>
+        <button class="btn btnd bxs" onclick="delUser('${u.id}','${esc(u.login)}')">🗑</button>
+      </div>`).join('')}
+    </div>
+    <div class="card cp">
+      <div class="sh">Матрица прав доступа</div>
+      <table class="tbl">
+        <thead><tr><th>Модуль</th><th>👑</th><th>🩺</th><th>📋</th></tr></thead>
+        <tbody>
+          ${[['Дашборд','✅','✅','✅'],['База пациентов','✅','✅','👁 Просмотр'],['ЭМК / Протоколы','✅','✅','❌'],['PRP / УЗИ','✅','✅','❌'],['CRM','✅','✅','✅'],['Аналитика','✅','❌','❌'],['Склад','✅','❌','❌'],['Пользователи','✅','❌','❌']].map(([m,...vs])=>`<tr><td><b>${m}</b></td>${vs.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+}
+function openUserModal(){
+  document.getElementById('mb-user').innerHTML=`
+  <div class="g2">
+    <div class="fg"><label class="fl">ФИО *</label><input class="fc" id="au-name" placeholder="Иванов Павел Сергеевич"></div>
+    <div class="fg"><label class="fl">Должность</label><input class="fc" id="au-pos" placeholder="Ортопед-травматолог"></div>
+  </div>
+  <div class="g2">
+    <div class="fg"><label class="fl">Роль *</label><select class="fc" id="au-role"><option value="doctor">🩺 Врач</option><option value="admin">📋 Администратор</option><option value="director">👑 Руководитель</option></select></div>
+    <div class="fg"><label class="fl">Телефон</label><input class="fc" id="au-tel"></div>
+  </div>
+  <div class="g2">
+    <div class="fg"><label class="fl">Логин *</label><input class="fc" id="au-login" placeholder="doctor2" autocomplete="off"></div>
+    <div class="fg"><label class="fl">Пароль * (≥4 символа)</label><input class="fc" id="au-pass" type="password" autocomplete="new-password"></div>
+  </div>
+  <div class="mfoot"><button class="btn btns bmd" onclick="cm('m-user')">Отмена</button><button class="btn btnp bmd" onclick="saveUser()">✅ Создать</button></div>`;
+  om('m-user');
+}
+function saveUser(){
+  const name=document.getElementById('au-name')?.value.trim();
+  const login=document.getElementById('au-login')?.value.trim().toLowerCase();
+  const pass=document.getElementById('au-pass')?.value||'';
+  if(!name||!login||pass.length<4){toast('⚠ Заполните все поля (пароль ≥4 символа)','err');return}
+  const accs=ls.g('mis_accs',ACCS_DEF);
+  if(accs[login]){toast('⚠ Логин уже занят','err');return}
+  const role=document.getElementById('au-role')?.value||'doctor';
+  const u={id:uid('u'),name,login,role,pos:document.getElementById('au-pos')?.value.trim(),tel:document.getElementById('au-tel')?.value.trim()};
+  const users=DB('users');users.push(u);DBs('users',users);
+  accs[login]={pass,role,name,ini:ini(name)};ls.s('mis_accs',accs);
+  cm('m-user');rUsers();toast(`✅ Пользователь ${name} создан · логин: ${login}`,'ok');
+}
+function delUser(id,login){
+  confirm2('Удалить пользователя?',`Пользователь будет удалён.`,()=>{
+    DBs('users',DB('users').filter(u=>u.id!==id));
+    const accs=ls.g('mis_accs',ACCS_DEF);delete accs[login];ls.s('mis_accs',accs);
+    rUsers();toast('🗑 Пользователь удалён');
+  });
+}
+
+// ══════════════════════════════════════════
+// SEED DEMO DATA
+// ══════════════════════════════════════════
+(function seedDemo(){
+if(DB(‘pts’).length)return;
+const dpts=[
+{id:‘pt_1’,fam:‘Иванова’,nam:‘Мария’,pat:‘Сергеевна’,dob:‘1975-03-15’,sex:‘Ж’,tel:’+7 916 123-45-67’,email:‘ivanova@mail.ru’,src:‘Рекомендация’,status:‘Активный’,diag:‘M17.1 — Первичный гонартроз’,next:today(),doc:‘Петров И.И.’,note:‘Аллергия на НПВС — нет’,created:today()},
+{id:‘pt_2’,fam:‘Петров’,nam:‘Александр’,pat:‘Иванович’,dob:‘1968-07-22’,sex:‘М’,tel:’+7 903 234-56-78’,email:’’,src:‘Яндекс’,status:‘Наблюдается’,diag:‘M16.1 — Коксартроз’,next:’’,doc:‘Петров И.И.’,note:’’,created:today()},
+{id:‘pt_3’,fam:‘Сидорова’,nam:‘Елена’,pat:’’,dob:‘1982-11-08’,sex:‘Ж’,tel:’+7 985 345-67-89’,email:‘sidorova@mail.ru’,src:‘2GIS’,status:‘Первичный’,diag:‘M75.1 — Тендинит ротаторной манжеты’,next:’’,doc:’’,note:’’,created:today()},
+];
+DBs(‘pts’,dpts);
+const dprp=[
+{id:‘prp_1’,ptId:‘pt_1’,num:‘1 из 3’,zone:‘Коленный правый’,date:today(),ctrl:‘УЗИ-навигация’,blood:‘27’,vol:‘4’,plt:‘850’,status:‘В процессе’,note:‘Хорошая переносимость’},
+{id:‘prp_2’,ptId:‘pt_2’,num:‘1 из 3’,zone:‘Тазобедренный правый’,date:today(),ctrl:‘УЗИ-навигация’,blood:‘27’,vol:‘4’,plt:’’,status:‘В процессе’,note:’’},
+];
+DBs(‘prp’,dprp);
+const dstk=[
+{id:‘sk_1’,name:‘Пробирки Regen Lab ACP®’,qty:‘8’,lot:‘L240301’,exp:‘2025-12-01’,cat:‘Расходные материалы PRP’,status:‘В наличии’},
+{id:‘sk_2’,name:‘Лидокаин 2% — ампулы’,qty:‘2’,lot:‘L240115’,exp:‘2025-06-01’,cat:‘Анестетики’,status:‘Заканчивается’},
+{id:‘sk_3’,name:‘Хлоргексидин 0.05%’,qty:‘5’,lot:‘L240201’,exp:‘2026-01-01’,cat:‘Антисептики’,status:‘В наличии’},
+];
+DBs(‘stk’,dstk);
+const dvis=[{id:‘v_1’,ptId:‘pt_1’,date:today(),time:‘10:00’,type:‘PRP-инъекция’,note:‘Первая инъекция курса’},{id:‘v_2’,ptId:‘pt_2’,date:today(),time:‘11:30’,type:‘Первичный осмотр’,note:’’}];
+DBs(‘vis’,dvis);
+})();
+</script>
+
+</body>
+</html>
